@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riddhi Apartment — Maintenance Tracker & Ledger</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS (Senior-Friendly High Contrast Palette)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-color: #CBD5E1;
+      --border-light: #E2E8F0;
+
+      --emerald-bg: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --emerald-text: #065F46;
+      --emerald-accent: #059669;
+
+      --rose-bg: #FFF1F2;
+      --rose-border: #FECDD3;
+      --rose-text: #9F1239;
+      --rose-accent: #E11D48;
+
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-text: #92400E;
+
+      --navy-primary: #0F172A;
+      --navy-accent: #1D4ED8;
+      --navy-light: #EFF6FF;
+
+      --whatsapp-green: #16A34A;
+      --whatsapp-dark: #15803D;
+
+      /* Dynamic Typography Scale (Adjusted via Text Size Toggle) */
+      --fs-xs: 14px;
+      --fs-sm: 16px;
+      --fs-base: 17px;
+      --fs-lg: 20px;
+      --fs-xl: 24px;
+      --fs-2xl: 30px;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Extra Large Text Mode for Seniors */
+    body.text-large {
+      --fs-xs: 16px;
+      --fs-sm: 18px;
+      --fs-base: 20px;
+      --fs-lg: 23px;
+      --fs-xl: 27px;
+      --fs-2xl: 34px;
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       APP LAYOUT CONTAINER
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 105px; /* Space for sticky bottom nav */
+    }
+
+    /* ==========================================================================
+       HEADER BAR
+       ========================================================================== */
+    .app-header {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      padding: 18px 16px 20px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .apt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #E2E8F0;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 6px;
+    }
+
+    .app-title {
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .app-subtitle {
+      font-size: var(--fs-xs);
+      color: #CBD5E1;
+      margin-top: 4px;
+    }
+
+    /* Text Size Toggle Button */
+    .text-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 8px 14px;
+      background-color: #FFFFFF;
+      color: var(--navy-primary);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .text-toggle-btn:active {
+      transform: scale(0.97);
+      background-color: #E2E8F0;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT SECTIONS & CARDS
+       ========================================================================== */
+    .main-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-desc {
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       HERO BALANCE CARD & KPI GRID
+       ========================================================================== */
+    .hero-balance-card {
+      background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-label {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: #D1FAE5;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-amount {
+      font-size: var(--fs-2xl);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin: 6px 0 10px 0;
+      color: #FFFFFF;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .kpi-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1.5px solid;
+    }
+
+    .kpi-box.collected {
+      background-color: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .kpi-box.spent {
+      background-color: var(--rose-bg);
+      border-color: var(--rose-border);
+    }
+
+    .kpi-title {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .kpi-box.collected .kpi-value {
+      color: var(--emerald-text);
+    }
+
+    .kpi-box.spent .kpi-value {
+      color: var(--rose-text);
+    }
+
+    /* ==========================================================================
+       FLAT CONTRIBUTIONS & EXPENSE BREAKDOWN LISTS
+       ========================================================================== */
+    .flat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .flat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .flat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .flat-badge {
+      display: inline-block;
+      width: fit-content;
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 6px;
+      margin-bottom: 3px;
+    }
+
+    .flat-badge.bank {
+      background-color: var(--emerald-accent);
+    }
+
+    .flat-owner {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .flat-amount {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      color: var(--emerald-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Expense Progress Bars */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .expense-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .expense-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .expense-name {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .expense-sub {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+
+    .expense-amt {
+      font-size: var(--fs-base);
+      font-weight: 800;
+      color: var(--rose-text);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .expense-pct {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--rose-accent);
+      border-radius: var(--radius-full);
+    }
+
+    /* ==========================================================================
+       WHATSAPP SHARE BUTTON & TOAST BANNER
+       ========================================================================== */
+    .whatsapp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      background-color: var(--whatsapp-green);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      font-size: var(--fs-base);
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .whatsapp-btn:active {
+      background-color: var(--whatsapp-dark);
+      transform: scale(0.98);
+    }
+
+    .copy-secondary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .copy-secondary-btn:active {
+      background-color: #E2E8F0;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      width: calc(100% - 32px);
+      max-width: 520px;
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       MONTHLY VIEW CONTROLS & SUMMARY
+       ========================================================================== */
+    .month-nav-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .month-select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .month-select {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 44px 12px 14px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--navy-primary);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-base);
+      font-weight: 800;
+      color: var(--navy-primary);
+      appearance: none;
+      -webkit-appearance: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    body.text-large .month-select {
+      font-size: 18px;
+    }
+
+    .closing-callout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .closing-callout.negative {
+      background-color: var(--rose-bg);
+      border-color: var(--rose-border);
+    }
+
+    .closing-callout-label {
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      color: var(--emerald-text);
+    }
+
+    .closing-callout.negative .closing-callout-label {
+      color: var(--rose-text);
+    }
+
+    .closing-callout-val {
+      font-size: var(--fs-xl);
+      font-weight: 900;
+      color: var(--emerald-text);
+      white-space: nowrap;
+    }
+
+    .closing-callout.negative .closing-callout-val {
+      color: var(--rose-text);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--navy-primary);
+    }
+
+    .month-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 50px;
+      padding: 10px 12px;
+      background-color: var(--navy-light);
+      color: var(--navy-accent);
+      border: 1.5px solid #BFDBFE;
+      border-radius: var(--radius-md);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+    }
+
+    .nav-step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-light);
+    }
+
+    .nav-step-btn:not(:disabled):active {
+      background-color: #DBEAFE;
+    }
+
+    /* Monthly Statement Breakdown Table-like Rows */
+    .statement-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .statement-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .statement-row.highlight {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      padding: 16px 14px;
+    }
+
+    .statement-row.highlight .st-label {
+      color: #E2E8F0;
+    }
+
+    .st-label {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .st-val {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+    }
+
+    .val-pos { color: var(--emerald-text); }
+    .val-neg { color: var(--rose-text); }
+    .val-neutral { color: var(--text-primary); }
+
+    .exp-sub-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .sub-pill {
+      background-color: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .sub-pill-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .sub-pill-val {
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      color: var(--rose-text);
+    }
+
+    /* ==========================================================================
+       TRANSACTION LEDGER CARDS (Used in Monthly View & All Entries)
+       ========================================================================== */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Grouped Sections inside Monthly View */
+    .tx-group-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tx-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+    }
+
+    .tx-group-header.deposits-hdr {
+      background-color: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-border);
+      color: var(--emerald-text);
+    }
+
+    .tx-group-header.expenses-hdr {
+      background-color: var(--rose-bg);
+      border: 1.5px solid var(--rose-border);
+      color: var(--rose-text);
+    }
+
+    .tx-group-title {
+      font-size: var(--fs-base);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-group-total {
+      font-size: var(--fs-lg);
+      font-weight: 900;
+    }
+
+    /* Collapsible Month Accordions inside All Entries */
+    .accordion-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .accordion-ctrl-btn {
+      min-height: 46px;
+      padding: 8px 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      color: var(--navy-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .accordion-ctrl-btn:active {
+      background-color: var(--bg-subtle);
+    }
+
+    .month-accordion {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-accordion-header {
+      width: 100%;
+      min-height: 62px;
+      padding: 14px 16px;
+      background-color: var(--bg-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .month-accordion-header:active {
+      background-color: var(--bg-subtle);
+    }
+
+    .month-accordion.expanded .month-accordion-header {
+      background-color: var(--navy-light);
+      border-bottom: 1.5px solid #BFDBFE;
+    }
+
+    .acc-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .acc-month-name {
+      font-size: var(--fs-lg);
+      font-weight: 900;
+      color: var(--navy-primary);
+    }
+
+    .acc-count-badge {
+      font-size: 13px;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-light);
+    }
+
+    .month-accordion.expanded .acc-count-badge {
+      background-color: #FFFFFF;
+    }
+
+    .acc-totals-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+    }
+
+    .acc-pill-in {
+      color: var(--emerald-text);
+      background-color: var(--emerald-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .acc-pill-out {
+      color: var(--rose-text);
+      background-color: var(--rose-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .acc-chevron {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      color: var(--navy-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background-color 0.15s ease;
+    }
+
+    .month-accordion.expanded .acc-chevron {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      transform: rotate(180deg);
+    }
+
+    .month-accordion-body {
+      display: none;
+      padding: 14px;
+      background-color: var(--bg-page);
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .month-accordion.expanded .month-accordion-body {
+      display: flex;
+    }
+
+    .tx-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-left: 6px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-card.deposit {
+      border-left-color: var(--emerald-accent);
+    }
+
+    .tx-card.expense {
+      border-left-color: var(--rose-accent);
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-date {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .tx-amount {
+      font-size: var(--fs-lg);
+      font-weight: 900;
+    }
+
+    .tx-amount.deposit { color: var(--emerald-text); }
+    .tx-amount.expense { color: var(--rose-text); }
+
+    .tx-desc {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .tx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tx-tag {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .tx-tag.party {
+      background-color: var(--navy-light);
+      color: var(--navy-accent);
+    }
+
+    .tx-tag.cat {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .tx-note {
+      font-size: var(--fs-xs);
+      color: var(--amber-text);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       ALL ENTRIES SEARCH & FILTER CONTROLS
+       ========================================================================== */
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 44px 12px 44px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-base);
+      font-weight: 600;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--navy-accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search-btn.visible {
+      display: flex;
+    }
+
+    .filter-group-label {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      min-height: 46px;
+      padding: 8px 14px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-full);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.12s ease;
+    }
+
+    .filter-pill.active {
+      background-color: var(--navy-primary);
+      border-color: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
+    .results-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       STICKY BOTTOM NAVIGATION BAR (3 Large Senior-Friendly Tabs)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--border-light);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 900;
+      padding: 6px 8px env(safe-area-inset-bottom, 8px) 8px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 60px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background-color: var(--navy-light);
+      color: var(--navy-accent);
+      font-weight: 800;
+    }
+
+    .nav-tab svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2.2;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-secondary);
+      background-color: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1.5px dashed var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Confirmation Banner -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMessage">Summary copied! Ready to paste in WhatsApp.</span>
+  </div>
+
+  <div class="app-container">
+    <!-- ======================================================================
+         HEADER
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <div class="apt-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+            </svg>
+            <span>APARTMENT ACCOUNTS</span>
+          </div>
+          <h1 class="app-title">Riddhi Maintenance Tracker</h1>
+          <p class="app-subtitle">Aug 2025 – Nov 2026 • Updated Ledger</p>
+        </div>
+
+        <button id="textSizeBtn" class="text-toggle-btn" onclick="toggleTextSize()" aria-label="Toggle Text Size">
+          <span style="font-size: 16px;">Aa</span>
+          <span id="textSizeLabel">Large Text</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ====================================================================
+           TAB 1 (DEFAULT): MONTHLY VIEW
+           ==================================================================== -->
+      <section id="tab-monthly" class="tab-panel active" aria-label="Monthly Summary">
+        <div class="card">
+          <h2 class="section-title">Select Month</h2>
+          <p class="section-desc">Choose a month or use the buttons below to step forward or backward.</p>
+
+          <div class="month-nav-bar">
+            <div class="month-select-wrapper">
+              <select id="monthSelector" class="month-select" onchange="onMonthSelectChange()" aria-label="Select Month"></select>
+              <div class="select-arrow">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Dedicated Full-Width Closing Balance Callout (Never Truncates) -->
+            <div id="monthClosingCallout" class="closing-callout">
+              <span id="monthClosingLabel" class="closing-callout-label">Nov 2026 Closing Balance</span>
+              <span id="monthClosingValue" class="closing-callout-val">₹23,213</span>
+            </div>
+
+            <div class="month-btn-row">
+              <button id="prevMonthBtn" class="nav-step-btn" onclick="stepMonth(1)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Previous Month</span>
+              </button>
+              <button id="nextMonthBtn" class="nav-step-btn" onclick="stepMonth(-1)">
+                <span>Next Month</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Financial Summary Card -->
+        <div class="card">
+          <h2 id="monthlyCardHeading" class="section-title">Nov 2026 Statement</h2>
+          <p class="section-desc">Opening balance, collections, expenses, and closing reserve.</p>
+
+          <div id="monthlyStatementBody" class="statement-rows"></div>
+
+          <div style="margin-top: 16px;">
+            <button class="whatsapp-btn" onclick="shareWhatsApp('monthly')">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span id="shareMonthBtnLabel">Share Nov 2026 on WhatsApp</span>
+            </button>
+            <button class="copy-secondary-btn" onclick="copySummary('monthly')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy Month Text</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Transactions Grouped into Deposits & Expenses -->
+        <div id="monthlyGroupedTransactions" style="display: flex; flex-direction: column; gap: 18px;"></div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: ALL ENTRIES (GROUPED BY MONTH WITH COLLAPSE / EXPAND)
+           ==================================================================== -->
+      <section id="tab-entries" class="tab-panel" aria-label="All Ledger Entries">
+        <div class="card">
+          <h2 class="section-title">Search &amp; Filter Ledger</h2>
+          <p class="section-desc">Tap any month header below to expand or collapse its transactions.</p>
+
+          <!-- Search Input -->
+          <div class="search-box" style="margin-bottom: 14px;">
+            <div class="search-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="ledgerSearchInput"
+              class="search-input"
+              placeholder="Search e.g. Electricity, Bore, Lift, 101..."
+              oninput="handleSearchInput()"
+              aria-label="Search transactions"
+            />
+            <button id="clearSearchBtn" class="clear-search-btn" onclick="clearSearch()" aria-label="Clear search">✕</button>
+          </div>
+
+          <!-- Type Filter Pills -->
+          <div style="margin-bottom: 14px;">
+            <span class="filter-group-label">Entry Type</span>
+            <div id="typeFilterPills" class="filter-pills">
+              <button class="filter-pill active" data-type="ALL" onclick="setTypeFilter('ALL')">All Entries</button>
+              <button class="filter-pill" data-type="DEPOSIT" onclick="setTypeFilter('DEPOSIT')">Deposits (+)</button>
+              <button class="filter-pill" data-type="EXPENSE" onclick="setTypeFilter('EXPENSE')">Expenses (-)</button>
+            </div>
+          </div>
+
+          <!-- Flat Filter Pills -->
+          <div>
+            <span class="filter-group-label">Filter by Flat</span>
+            <div id="flatFilterPills" class="filter-pills">
+              <button class="filter-pill active" data-flat="ALL" onclick="setFlatFilter('ALL')">All Flats</button>
+              <button class="filter-pill" data-flat="Flat 101" onclick="setFlatFilter('Flat 101')">Flat 101</button>
+              <button class="filter-pill" data-flat="Flat 201" onclick="setFlatFilter('Flat 201')">Flat 201</button>
+              <button class="filter-pill" data-flat="Flat 301" onclick="setFlatFilter('Flat 301')">Flat 301</button>
+              <button class="filter-pill" data-flat="Flat 401" onclick="setFlatFilter('Flat 401')">Flat 401</button>
+            </div>
+          </div>
+        </div>
+
+                <!-- Recipient Name Toggle Bar -->
+        <div class="results-bar" style="background-color: var(--bg-card); border: 1.5px solid var(--border-color);">
+          <span>Expense Recipient Names (Hidden by default)</span>
+          <button id="toggleRecipientsBtn" type="button" class="filter-pill" style="min-height: 38px; padding: 6px 12px; font-size: var(--fs-xs);" onclick="toggleRecipientNames()" aria-pressed="false">Show Recipients</button>
+        </div>
+
+        <!-- Results Counter & Expand/Collapse All Controls -->
+        <div class="results-bar">
+          <span id="resultsCountText">Showing 114 entries</span>
+          <button onclick="resetAllFilters()" style="color: var(--navy-accent); font-weight: 800; text-decoration: underline;">Reset Filters</button>
+        </div>
+
+        <div class="accordion-controls">
+          <button class="accordion-ctrl-btn" onclick="setAllMonthsExpanded(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/>
+            </svg>
+            <span>Expand All Months</span>
+          </button>
+          <button class="accordion-ctrl-btn" onclick="setAllMonthsExpanded(false)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>
+            </svg>
+            <span>Collapse All Months</span>
+          </button>
+        </div>
+
+        <!-- Month-Grouped Collapsible Transactions List -->
+        <div id="allEntriesList" class="tx-list"></div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3 (LAST): OVERVIEW
+           ==================================================================== -->
+      <section id="tab-overview" class="tab-panel" aria-label="Overall Summary">
+        <!-- Hero Net Balance Card -->
+        <div class="hero-balance-card">
+          <div class="hero-label">Net Closing Reserve Balance</div>
+          <div class="hero-amount">₹23,213</div>
+          <div class="status-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Healthy — Above Target Buffer</span>
+          </div>
+        </div>
+
+        <!-- Total Collected vs Total Spent -->
+        <div class="kpi-grid">
+          <div class="kpi-box collected">
+            <div class="kpi-title">Total Collected</div>
+            <div class="kpi-value">₹1,66,990</div>
+          </div>
+          <div class="kpi-box spent">
+            <div class="kpi-title">Total Spent</div>
+            <div class="kpi-value">₹1,43,777</div>
+          </div>
+        </div>
+
+        <!-- WhatsApp Share Card (Overall) -->
+        <div class="card">
+          <h2 class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            Share Overall Summary
+          </h2>
+          <p class="section-desc">Send the complete apartment balance &amp; flat summary directly to your WhatsApp group.</p>
+          <button class="whatsapp-btn" onclick="shareWhatsApp('overall')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span>Send on WhatsApp</span>
+          </button>
+          <button class="copy-secondary-btn" onclick="copySummary('overall')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Copy Text to Clipboard</span>
+          </button>
+        </div>
+
+        <!-- Flat-Wise Contributions -->
+        <div class="card">
+          <h2 class="section-title">Flat-Wise Contributions</h2>
+          <p class="section-desc">Standard Monthly Maintenance: ₹3,000 per flat (Total: ₹1,66,990)</p>
+          <div id="flatContributionsList" class="flat-list"></div>
+        </div>
+
+        <!-- Expense Category Breakdown -->
+        <div class="card">
+          <h2 class="section-title">Where Money Was Spent</h2>
+          <p class="section-desc">Category-wise expenditure breakdown (Total: ₹1,43,777)</p>
+          <div id="expenseBreakdownList" class="expense-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       STICKY BOTTOM NAVIGATION BAR (Monthly View -> All Entries -> Overview)
+       ======================================================================== -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <div class="bottom-nav-inner">
+      <button id="nav-btn-monthly" class="nav-tab active" onclick="switchTab('monthly')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Monthly View</span>
+      </button>
+
+      <button id="nav-btn-entries" class="nav-tab" onclick="switchTab('entries')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span>All Entries</span>
+      </button>
+
+      <button id="nav-btn-overview" class="nav-tab" onclick="switchTab('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Overview</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /* ==========================================================================
+       EMBEDDED VERIFIED DATASET (Riddhi Apartment Maintenance Tracker)
+       ========================================================================== */
+    const OVERALL_SUMMARY = {
+      period: "Aug 2025 – Nov 2026",
+      netBalance: 23213,
+      status: "Healthy - Above Target Buffer",
+      totalCollected: 166990,
+      totalSpent: 143777,
+      flatContributions: [
+        { unit: "Flat 101", owner: "Venkateswarulu/ Rama Devi Mudiganti", amount: 41162, isBank: false },
+        { unit: "Flat 201", owner: "Raghu Kishore/ Gowry", amount: 42162, isBank: false },
+        { unit: "Flat 301", owner: "Rama Narayana Rao", amount: 42385, isBank: false },
+        { unit: "Flat 401", owner: "Mallijarjunudu Vattem", amount: 41162, isBank: false },
+        { unit: "Bank Account", owner: "Savings Account Interest Credit", amount: 119, isBank: true }
+      ],
+      expenseBreakdown: [
+        { category: "Watchman Salary", detail: "Fixed Exp — Monthly Watchman Salary", amount: 84500 },
+        { category: "Common Electricity", detail: "Variable Exp — Common Meter / TGSPDCL", amount: 29467 },
+        { category: "Motor Repair", detail: "Ad-hoc Exp — Borewell & Water Pump", amount: 9270 },
+        { category: "Lift Repair", detail: "Variable Exp — Lift door sensor replacement", amount: 7000 },
+        { category: "Lift Maintenance", detail: "Variable Exp — Routine Bi-Monthly Service", amount: 6000 },
+        { category: "Diesel Generator Maintenance", detail: "Variable Exp — DG Fuel Top-up & Service", amount: 3700 },
+        { category: "Housekeeping & Cleaning Supplies", detail: "Ad-hoc Exp — Liquids, Brooms, Mops, Phenyl", amount: 2260 },
+        { category: "Electrical Repairs", detail: "Ad-hoc Exp — Transformer, Wiring, Electricals", amount: 1200 },
+        { category: "Civil work", detail: "Ad-hoc Exp — Construction, Repairs", amount: 380 }
+      ]
+    };
+
+        // Ordered Reverse Chronological (Nov 2026 first -> Aug 2025 last)
+    const MONTHLY_SUMMARIES = [
+      {"key": "2026-11", "label": "Nov 2026", "opening": 20325, "deposits": 12000, "expenses": 9112, "fixed": 6500, "variable": 2412, "adhoc": 200, "surplus": 2888, "closing": 23213},
+      {"key": "2026-10", "label": "Oct 2026", "opening": 18604, "deposits": 12000, "expenses": 10279, "fixed": 6500, "variable": 3779, "adhoc": 0, "surplus": 1721, "closing": 20325},
+      {"key": "2026-09", "label": "Sep 2026", "opening": 15440, "deposits": 12119, "expenses": 8955, "fixed": 6500, "variable": 2455, "adhoc": 0, "surplus": 3164, "closing": 18604},
+      {"key": "2026-08", "label": "Aug 2026", "opening": 23865, "deposits": 12000, "expenses": 20425, "fixed": 6500, "variable": 4175, "adhoc": 9750, "surplus": -8425, "closing": 15440},
+      {"key": "2026-07", "label": "Jul 2026", "opening": 23205, "deposits": 12000, "expenses": 11340, "fixed": 6500, "variable": 3280, "adhoc": 1560, "surplus": 660, "closing": 23865},
+      {"key": "2026-06", "label": "Jun 2026", "opening": 19545, "deposits": 19000, "expenses": 15340, "fixed": 6500, "variable": 1640, "adhoc": 7200, "surplus": 3660, "closing": 23205},
+      {"key": "2026-05", "label": "May 2026", "opening": 18490, "deposits": 12000, "expenses": 10945, "fixed": 6500, "variable": 4445, "adhoc": 0, "surplus": 1055, "closing": 19545},
+      {"key": "2026-04", "label": "Apr 2026", "opening": 15679, "deposits": 12000, "expenses": 9189, "fixed": 6500, "variable": 1489, "adhoc": 1200, "surplus": 2811, "closing": 18490},
+      {"key": "2026-03", "label": "Mar 2026", "opening": 12208, "deposits": 12000, "expenses": 8529, "fixed": 6500, "variable": 1629, "adhoc": 400, "surplus": 3471, "closing": 15679},
+      {"key": "2026-02", "label": "Feb 2026", "opening": 8586, "deposits": 12000, "expenses": 8378, "fixed": 6500, "variable": 1578, "adhoc": 300, "surplus": 3622, "closing": 12208},
+      {"key": "2026-01", "label": "Jan 2026", "opening": 4424, "deposits": 12000, "expenses": 7838, "fixed": 6500, "variable": 1338, "adhoc": 0, "surplus": 4162, "closing": 8586},
+      {"key": "2025-12", "label": "Dec 2025", "opening": 1483, "deposits": 10854, "expenses": 7913, "fixed": 6500, "variable": 1413, "adhoc": 0, "surplus": 2941, "closing": 4424},
+      {"key": "2025-11", "label": "Nov 2025", "opening": -1200, "deposits": 10940, "expenses": 8257, "fixed": 6500, "variable": 1757, "adhoc": 0, "surplus": 2683, "closing": 1483},
+      {"key": "2025-10", "label": "Oct 2025", "opening": 0, "deposits": 1648, "expenses": 2848, "fixed": 0, "variable": 1648, "adhoc": 1200, "surplus": -1200, "closing": -1200},
+      {"key": "2025-09", "label": "Sep 2025", "opening": 0, "deposits": 4429, "expenses": 4429, "fixed": 0, "variable": 4429, "adhoc": 0, "surplus": 0, "closing": 0},
+      {"key": "2025-08", "label": "Aug 2025", "opening": 0, "deposits": 0, "expenses": 0, "fixed": 0, "variable": 0, "adhoc": 0, "surplus": 0, "closing": 0}
+    ];
+
+        // All 114 Transactions Ledger Entries
+    const TRANSACTIONS = [
+      {"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-11-03", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-11-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1912, "note": ""},
+      {"date": "2026-11-27", "type": "Variable Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -500, "note": "Paid by Mr. Mallikarjun. Reimbursed."},
+      {"date": "2026-11-02", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Muggu", "party": "Watchman (Appa Rao)", "amount": -100, "note": ""},
+      {"date": "2026-11-27", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Dead animal removal charges to GHMC", "party": "GHMC Sanitation Team", "amount": -100, "note": "Paid by Mr. Mallikarjun. Reimbursed."},
+      {"date": "2026-10-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-10-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-10-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-10-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -2279, "note": ""},
+      {"date": "2026-10-31", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Technician Mudaseeeruddin", "amount": -1500, "note": "Maintenance done on 15-Oct. Payment made on 31st Oct."},
+      {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-09-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-09-14", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -2455, "note": ""},
+      {"date": "2026-09-29", "type": "Deposit", "category": "Interest Credit", "desc": "Interest Credit", "party": "Bank Account", "amount": 119, "note": ""},
+      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-08-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-08-10", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -2675, "note": ""},
+      {"date": "2026-08-04", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Technician Mudaseeeruddin", "amount": -1500, "note": ""},
+      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Purchase of ledger book", "party": "Stationery Store", "amount": -100, "note": ""},
+      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor extraction & reinstallation", "party": "Sataiah Bore Mechanic", "amount": -6670, "note": "Break-up: Motor extraction & Labour charges to Sataiah - 5500 + Material charge - 450 + 120 + Replacement Bolt/ Nut - 200"},
+      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor dismantling & cleaning", "party": "Motor winding vendor", "amount": -2200, "note": ""},
+      {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor inspection", "party": "Sataiah Bore Mechanic", "amount": -400, "note": ""},
+      {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Civil work", "desc": "Cement enclosure for East Bore Motor", "party": "Mestri + Amar Hardware", "amount": -380, "note": "Mestri charges + Cement charges"},
+      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-07-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-07-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-07-03", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1780, "note": ""},
+      {"date": "2026-07-27", "type": "Variable Exp", "category": "Diesel Generator Maintenance", "desc": "Diesel Generator maintenance", "party": "Pinnacle Generator Technician", "amount": -1500, "note": "Payment done by Mr. Mallikarjun. Reimbursed from association account."},
+      {"date": "2026-07-29", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Tank Cleaning", "party": "Mestri/ Labour", "amount": -1560, "note": "500 per tank + 60 for bleach powder"},
+      {"date": "2026-06-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-06-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-06-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-06-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-06-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-06-05", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1640, "note": ""},
+      {"date": "2026-06-10", "type": "Ad Hoc Exp", "category": "Lift Repair", "desc": "Lift doors sensor replacement", "party": "Lift Technician Mudaseeeruddin", "amount": -7000, "note": ""},
+      {"date": "2026-06-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 101", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 1750, "note": "Paid for lift sensor replacement"},
+      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 201", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 1750, "note": "Paid for lift sensor replacement"},
+      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 301", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1750, "note": "Paid for lift sensor replacement"},
+      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 401", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 1750, "note": "Paid for lift sensor replacement"},
+      {"date": "2026-06-19", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Transformer fuse repair by Lineman", "party": "Lineman", "amount": -200, "note": ""},
+      {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-05-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-05-02", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1445, "note": ""},
+      {"date": "2026-05-01", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Technician Mudaseeeruddin", "amount": -1500, "note": "Maintenance charges for Feb servicing paid in May"},
+      {"date": "2026-05-22", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Technician Mudaseeeruddin", "amount": -1500, "note": "Maintenance charges for May servicing"},
+      {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
+      {"date": "2026-04-30", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-04-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-04-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-04-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1489, "note": ""},
+      {"date": "2026-04-11", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1000 Rs. Diesel Fuel", "party": "Indian Oil Corp", "amount": -1000, "note": ""},
+      {"date": "2026-04-23", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -200, "note": ""},
+      {"date": "2026-03-25", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 from March started by Mr. Venkateswarulu"},
+      {"date": "2026-03-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-03-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-03-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-03-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-03-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1629, "note": ""},
+      {"date": "2026-03-11", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Floor Broom + Long Broom + Floor Cleaner", "party": "Kirana Store", "amount": -400, "note": ""},
+      {"date": "2026-02-14", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
+      {"date": "2026-02-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-02-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-02-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-02-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-02-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1578, "note": ""},
+      {"date": "2026-02-03", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -300, "note": ""},
+      {"date": "2026-01-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder on Gpay, not PhonePe"},
+      {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2026-01-06", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
+      {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2026-01-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2026-01-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1338, "note": ""},
+      {"date": "2025-12-12", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
+      {"date": "2025-12-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2025-12-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1854, "note": ""},
+      {"date": "2025-12-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2025-12-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2025-12-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1413, "note": ""},
+      {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
+      {"date": "2025-11-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
+      {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1940, "note": ""},
+      {"date": "2025-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
+      {"date": "2025-11-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Maintenance Nov 2025", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
+      {"date": "2025-11-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1757, "note": ""},
+      {"date": "2025-10-22", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 412, "note": "Payment for 101 by Builder until Feb"},
+      {"date": "2025-10-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 412, "note": ""},
+      {"date": "2025-10-13", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 412, "note": ""},
+      {"date": "2025-10-23", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 412, "note": ""},
+      {"date": "2025-10-12", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -1648, "note": ""},
+      {"date": "2025-10-25", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1200 Rs. Diesel fuel", "party": "Indian Oil Corp", "amount": -1200, "note": ""},
+      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 0, "note": ""},
+      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 1000, "note": ""},
+      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3429, "note": ""},
+      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 0, "note": ""},
+      {"date": "2025-09-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "party": "TGSPDCL", "amount": -4429, "note": ""}
+    ];
+
+        /* ==========================================================================
+       APP STATE
+       ========================================================================== */
+    let currentTab = "monthly";
+    let selectedMonthIdx = 0; // 0 = Nov 2026 (Latest)
+    let filterType = "ALL";
+    let filterFlat = "ALL";
+    let searchQuery = "";
+    let isLargeText = false;
+    let toastTimeout = null;
+    // Track expanded months in All Entries (default top 2 months expanded)
+    let expandedMonths = new Set(["2026-11", "2026-10"]);
+    let showRecipientNames = false;
+
+    /* ==========================================================================
+       INDIAN RUPEE FORMATTING & DATE HELPERS
+       ========================================================================== */
+    function formatINR(num, showPlus = false) {
+      const absVal = Math.abs(num);
+      const formatted = absVal.toLocaleString("en-IN");
+      if (num < 0) return "-₹" + formatted;
+      if (num > 0 && showPlus) return "+₹" + formatted;
+      return "₹" + formatted;
+    }
+
+    function formatDisplayDate(isoDate) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const day = parseInt(parts[2], 10);
+      const monthName = months[parseInt(parts[1], 10) - 1];
+      return `${day} ${monthName} ${parts[0]}`;
+    }
+
+    /* ==========================================================================
+       INITIALIZATION & RENDER FUNCTIONS
+       ========================================================================== */
+    function initApp() {
+      renderOverview();
+      populateMonthSelector();
+      renderMonthlyView();
+      renderAllEntries();
+    }
+
+    function renderOverview() {
+      // 1. Flat-wise Contributions
+      const flatContainer = document.getElementById("flatContributionsList");
+      flatContainer.innerHTML = OVERALL_SUMMARY.flatContributions.map(item => `
+        <div class="flat-item">
+          <div class="flat-info">
+            <span class="flat-badge ${item.isBank ? 'bank' : ''}">${item.unit}</span>
+            <span class="flat-owner">${item.owner}</span>
+          </div>
+          <div class="flat-amount">${formatINR(item.amount)}</div>
+        </div>
+      `).join("");
+
+      // 2. Expense Breakdown
+      const expContainer = document.getElementById("expenseBreakdownList");
+      const totalExp = OVERALL_SUMMARY.totalSpent;
+      expContainer.innerHTML = OVERALL_SUMMARY.expenseBreakdown.map(exp => {
+        const pct = ((exp.amount / totalExp) * 100).toFixed(1);
+        return `
+          <div class="expense-item">
+            <div class="expense-header">
+              <div>
+                <div class="expense-name">${exp.category}</div>
+                <div class="expense-sub">${exp.detail}</div>
+              </div>
+              <div class="expense-amt">
+                ${formatINR(exp.amount)}
+                <span class="expense-pct">${pct}%</span>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${Math.max(2, pct)}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateMonthSelector() {
+      const selector = document.getElementById("monthSelector");
+      selector.innerHTML = MONTHLY_SUMMARIES.map((m, index) => `
+        <option value="${index}">${m.label} — Bal: ${formatINR(m.closing)}</option>
+      `).join("");
+      selector.value = selectedMonthIdx;
+    }
+
+    function renderMonthlyView() {
+      const m = MONTHLY_SUMMARIES[selectedMonthIdx];
+      document.getElementById("monthSelector").value = selectedMonthIdx;
+
+      // Update dedicated Closing Balance Callout (never clips on mobile)
+      const callout = document.getElementById("monthClosingCallout");
+      callout.classList.toggle("negative", m.closing < 0);
+      document.getElementById("monthClosingLabel").textContent = `${m.label} Closing Balance`;
+      document.getElementById("monthClosingValue").textContent = formatINR(m.closing);
+
+      // Update Prev / Next buttons (Note: index 0 is Nov 2026 latest, index 15 is Aug 2025 earliest)
+      document.getElementById("prevMonthBtn").disabled = selectedMonthIdx >= MONTHLY_SUMMARIES.length - 1;
+      document.getElementById("nextMonthBtn").disabled = selectedMonthIdx <= 0;
+
+      // Update Headings & Share Button Label
+      document.getElementById("monthlyCardHeading").textContent = `${m.label} Statement`;
+      document.getElementById("shareMonthBtnLabel").textContent = `Share ${m.label} on WhatsApp`;
+
+      // Surplus class
+      const surplusClass = m.surplus > 0 ? "val-pos" : (m.surplus < 0 ? "val-neg" : "val-neutral");
+      const openingClass = m.opening < 0 ? "val-neg" : "val-neutral";
+
+      // Render Statement Summary Rows
+      document.getElementById("monthlyStatementBody").innerHTML = `
+        <div class="statement-row">
+          <span class="st-label">Opening Balance</span>
+          <span class="st-val ${openingClass}">${formatINR(m.opening)}</span>
+        </div>
+        <div class="statement-row">
+          <span class="st-label">Total Deposits</span>
+          <span class="st-val val-pos">${formatINR(m.deposits, true)}</span>
+        </div>
+        <div class="statement-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="st-label">Total Expenses</span>
+            <span class="st-val val-neg">${m.expenses === 0 ? '₹0' : formatINR(-m.expenses)}</span>
+          </div>
+          <div class="exp-sub-pills">
+            <div class="sub-pill">
+              <span class="sub-pill-label">Fixed</span>
+              <span class="sub-pill-val">${formatINR(m.fixed)}</span>
+            </div>
+            <div class="sub-pill">
+              <span class="sub-pill-label">Variable</span>
+              <span class="sub-pill-val">${formatINR(m.variable)}</span>
+            </div>
+            <div class="sub-pill">
+              <span class="sub-pill-label">Ad-hoc</span>
+              <span class="sub-pill-val">${formatINR(m.adhoc)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="statement-row">
+          <span class="st-label">Monthly Surplus / Deficit</span>
+          <span class="st-val ${surplusClass}">${formatINR(m.surplus, true)}</span>
+        </div>
+        <div class="statement-row highlight">
+          <span class="st-label">Closing Balance</span>
+          <span class="st-val">${formatINR(m.closing)}</span>
+        </div>
+      `;
+
+      // Group month transactions into Deposits Received (+) and Expenses Paid (-)
+      const monthTx = TRANSACTIONS.filter(tx => tx.date.startsWith(m.key));
+      const depositsList = monthTx.filter(tx => tx.type === "Deposit");
+      const expensesList = monthTx.filter(tx => tx.type !== "Deposit");
+
+      const depositsTotal = depositsList.reduce((sum, tx) => sum + tx.amount, 0);
+      const expensesTotal = expensesList.reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+      const groupedContainer = document.getElementById("monthlyGroupedTransactions");
+
+      if (monthTx.length === 0) {
+        groupedContainer.innerHTML = `
+          <div class="empty-state">
+            <p style="font-weight: 700; font-size: var(--fs-base);">No transactions recorded in ${m.label}.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const depositsSectionHTML = `
+        <div class="tx-group-box">
+          <div class="tx-group-header deposits-hdr">
+            <div class="tx-group-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+              </svg>
+              <span>Deposits Received (${depositsList.length})</span>
+            </div>
+            <span class="tx-group-total">${depositsTotal === 0 ? '₹0' : formatINR(depositsTotal, true)}</span>
+          </div>
+          ${depositsList.length > 0
+            ? `<div class="tx-list">${depositsList.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: false })).join("")}</div>`
+            : `<div class="empty-state" style="padding: 18px;">No deposits in ${m.label}.</div>`
+          }
+        </div>
+      `;
+
+      const expensesSectionHTML = `
+        <div class="tx-group-box">
+          <div class="tx-group-header expenses-hdr">
+            <div class="tx-group-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+              </svg>
+              <span>Expenses Paid (${expensesList.length})</span>
+            </div>
+            <span class="tx-group-total">${expensesTotal === 0 ? '₹0' : formatINR(-expensesTotal)}</span>
+          </div>
+          ${expensesList.length > 0
+            ? `<div class="tx-list">${expensesList.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: false })).join("")}</div>`
+            : `<div class="empty-state" style="padding: 18px;">No expenses in ${m.label}.</div>`
+          }
+        </div>
+      `;
+
+      groupedContainer.innerHTML = depositsSectionHTML + expensesSectionHTML;
+    }
+
+    function renderTransactionCard(tx, options = {}) {
+      const isDeposit = tx.type === "Deposit";
+      const cardTypeClass = isDeposit ? "deposit" : "expense";
+      const formattedAmt = isDeposit
+        ? (tx.amount === 0 ? "₹0" : formatINR(tx.amount, true))
+        : formatINR(tx.amount);
+      const hideExpenseRecipient = Boolean(!isDeposit && options.hideExpenseRecipient);
+      const hasParty = Boolean(tx.party && tx.party.trim()) && !hideExpenseRecipient;
+
+      return `
+        <article class="tx-card ${cardTypeClass}">
+          <div class="tx-top">
+            <span class="tx-date">${formatDisplayDate(tx.date)}</span>
+            <span class="tx-amount ${cardTypeClass}">${formattedAmt}</span>
+          </div>
+          <div class="tx-desc">${tx.desc}</div>
+          ${hasParty ? `
+          <div class="tx-meta">
+            <span class="tx-tag party">${tx.party}</span>
+          </div>` : ""}
+          ${tx.note ? `<div class="tx-note"><strong>Note:</strong> ${tx.note}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function renderAllEntries() {
+      const q = searchQuery.trim().toLowerCase();
+      const hasActiveFilter = q.length > 0 || filterType !== "ALL" || filterFlat !== "ALL";
+
+      const filtered = TRANSACTIONS.filter(tx => {
+        // 1. Type filter
+        if (filterType === "DEPOSIT" && tx.type !== "Deposit") return false;
+        if (filterType === "EXPENSE" && tx.type === "Deposit") return false;
+
+        // 2. Flat filter
+        if (filterFlat !== "ALL" && tx.party !== filterFlat) return false;
+
+        // 3. Text search
+        if (q) {
+          const haystack = `${tx.date} ${formatDisplayDate(tx.date)} ${tx.desc} ${tx.party} ${tx.category} ${tx.note}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("resultsCountText").textContent =
+        `Showing ${filtered.length} of ${TRANSACTIONS.length} entries`;
+
+      const container = document.getElementById("allEntriesList");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="font-weight: 800; font-size: var(--fs-lg); margin-bottom: 6px;">No matching entries found</p>
+            <p style="font-size: var(--fs-sm);">Try clearing your search or selecting "All Entries".</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group filtered transactions by YYYY-MM using MONTHLY_SUMMARIES order (newest first)
+      const monthGroups = MONTHLY_SUMMARIES
+        .map(m => {
+          const items = filtered.filter(tx => tx.date.startsWith(m.key));
+          return { month: m, items };
+        })
+        .filter(g => g.items.length > 0);
+
+      container.innerHTML = monthGroups.map(group => {
+        const { month, items } = group;
+        const isExpanded = hasActiveFilter ? true : expandedMonths.has(month.key);
+
+        const monthDeposits = items
+          .filter(tx => tx.type === "Deposit")
+          .reduce((sum, tx) => sum + tx.amount, 0);
+        const monthExpenses = items
+          .filter(tx => tx.type !== "Deposit")
+          .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+
+        return `
+          <div class="month-accordion ${isExpanded ? 'expanded' : ''}" id="acc-${month.key}">
+            <button
+              type="button"
+              class="month-accordion-header"
+              onclick="toggleMonthAccordion('${month.key}')"
+              aria-expanded="${isExpanded}"
+            >
+              <div class="acc-left">
+                <div class="acc-title-row">
+                  <span class="acc-month-name">${month.label}</span>
+                  <span class="acc-count-badge">${items.length} ${items.length === 1 ? 'entry' : 'entries'}</span>
+                </div>
+                <div class="acc-totals-row">
+                  ${monthDeposits > 0 || filterType === "DEPOSIT"
+                    ? `<span class="acc-pill-in">In: ${formatINR(monthDeposits, true)}</span>`
+                    : ''}
+                  ${monthExpenses > 0 || filterType === "EXPENSE"
+                    ? `<span class="acc-pill-out">Out: ${monthExpenses === 0 ? '₹0' : formatINR(-monthExpenses)}</span>`
+                    : ''}
+                </div>
+              </div>
+              <div class="acc-chevron" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+            <div class="month-accordion-body">
+              ${items.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: !showRecipientNames })).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleMonthAccordion(monthKey) {
+      if (expandedMonths.has(monthKey)) {
+        expandedMonths.delete(monthKey);
+      } else {
+        expandedMonths.add(monthKey);
+      }
+      const el = document.getElementById(`acc-${monthKey}`);
+      if (el) {
+        const nowExpanded = expandedMonths.has(monthKey);
+        el.classList.toggle("expanded", nowExpanded);
+        const btn = el.querySelector(".month-accordion-header");
+        if (btn) btn.setAttribute("aria-expanded", String(nowExpanded));
+      }
+    }
+
+    function setAllMonthsExpanded(expand) {
+      if (expand) {
+        MONTHLY_SUMMARIES.forEach(m => expandedMonths.add(m.key));
+      } else {
+        expandedMonths.clear();
+      }
+      renderAllEntries();
+      showToast(expand ? "Expanded all months" : "Collapsed all months");
+    }
+
+    /* ==========================================================================
+       INTERACTIVE CONTROLS (TABS, MONTH STEPPER, FILTERS, TEXT SIZE)
+       ========================================================================== */
+    function switchTab(tabName) {
+      currentTab = tabName;
+
+      // Toggle Panels
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+
+      // Toggle Nav Buttons
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.remove("active");
+      });
+      document.getElementById(`nav-btn-${tabName}`).classList.add("active");
+
+      // Scroll smoothly to top for clear reading
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function onMonthSelectChange() {
+      selectedMonthIdx = parseInt(document.getElementById("monthSelector").value, 10);
+      renderMonthlyView();
+    }
+
+    function stepMonth(delta) {
+      const nextIdx = selectedMonthIdx + delta;
+      if (nextIdx >= 0 && nextIdx < MONTHLY_SUMMARIES.length) {
+        selectedMonthIdx = nextIdx;
+        renderMonthlyView();
+      }
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById("ledgerSearchInput");
+      searchQuery = input.value;
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (searchQuery.length > 0) {
+        clearBtn.classList.add("visible");
+      } else {
+        clearBtn.classList.remove("visible");
+      }
+      renderAllEntries();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("ledgerSearchInput");
+      input.value = "";
+      searchQuery = "";
+      document.getElementById("clearSearchBtn").classList.remove("visible");
+      renderAllEntries();
+    }
+
+    function setTypeFilter(type) {
+      filterType = type;
+      document.querySelectorAll("#typeFilterPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === type);
+      });
+      renderAllEntries();
+    }
+
+    function setFlatFilter(flat) {
+      filterFlat = flat;
+      document.querySelectorAll("#flatFilterPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.flat === flat);
+      });
+      renderAllEntries();
+    }
+
+    function resetAllFilters() {
+      clearSearch();
+      setTypeFilter("ALL");
+      setFlatFilter("ALL");
+    }
+
+    function toggleRecipientNames() {
+      showRecipientNames = !showRecipientNames;
+      const btn = document.getElementById("toggleRecipientsBtn");
+      if (btn) {
+        btn.textContent = showRecipientNames ? "Hide Recipients" : "Show Recipients";
+        btn.setAttribute("aria-pressed", String(showRecipientNames));
+        btn.classList.toggle("active", showRecipientNames);
+      }
+      renderAllEntries();
+      showToast(showRecipientNames ? "Showing expense recipient names" : "Hiding expense recipient names");
+    }
+
+    function toggleTextSize() {
+      isLargeText = !isLargeText;
+      document.body.classList.toggle("text-large", isLargeText);
+      document.getElementById("textSizeLabel").textContent = isLargeText ? "Normal Text" : "Large Text";
+      showToast(isLargeText ? "Switched to Extra Large Text" : "Switched to Normal Text");
+    }
+
+    /* ==========================================================================
+       WHATSAPP SUMMARY GENERATOR & CLIPBOARD FALLBACK
+       ========================================================================== */
+    function buildWhatsAppText(mode) {
+      const flatLines = OVERALL_SUMMARY.flatContributions.map(f =>
+        f.isBank
+          ? `• Bank Account (Interest Credit): ${formatINR(f.amount)}`
+          : `• ${f.unit} (${f.owner}): ${formatINR(f.amount)}`
+      );
+      const expLines = OVERALL_SUMMARY.expenseBreakdown.map(e =>
+        `• ${e.category}: ${formatINR(e.amount)}`
+      );
+
+      if (mode === "overall") {
+        const latest = MONTHLY_SUMMARIES[0];
+        return [
+          "*RIDDHI APARTMENT — MAINTENANCE SUMMARY*",
+          `Period: ${OVERALL_SUMMARY.period}`,
+          `--------------------------------`,
+          `*Net Closing Balance: ${formatINR(OVERALL_SUMMARY.netBalance)}*`,
+          `Status: ${OVERALL_SUMMARY.status}`,
+          `Total Collected: ${formatINR(OVERALL_SUMMARY.totalCollected)}`,
+          `Total Spent: ${formatINR(OVERALL_SUMMARY.totalSpent)}`,
+          ``,
+          `*Flat-Wise Contributions:*`,
+          ...flatLines,
+          ``,
+          `*Expense Summary:*`,
+          ...expLines,
+          ``,
+          `*${latest.label} Monthly Snapshot:*`,
+          `• Opening Balance: ${formatINR(latest.opening)}`,
+          `• Deposits Collected: ${formatINR(latest.deposits, true)}`,
+          `• Total Expenses: ${latest.expenses === 0 ? "₹0" : formatINR(-latest.expenses)} (Fixed ${formatINR(latest.fixed)} | Variable ${formatINR(latest.variable)} | Ad-hoc ${formatINR(latest.adhoc)})`,
+          `• Monthly Surplus/Deficit: ${formatINR(latest.surplus, true)}`,
+          `• Closing Balance: ${formatINR(latest.closing)}`
+        ].join("\n");
+      } else {
+        const m = MONTHLY_SUMMARIES[selectedMonthIdx];
+        const monthTx = TRANSACTIONS.filter(tx => tx.date.startsWith(m.key));
+        const depLines = monthTx
+          .filter(tx => tx.type === "Deposit")
+          .map(tx => `• ${tx.party}: ${formatINR(tx.amount, true)}`);
+        const mExpLines = monthTx
+          .filter(tx => tx.type !== "Deposit")
+          .map(tx => `• ${tx.desc} (${tx.party}): ${formatINR(Math.abs(tx.amount))}`);
+
+        return [
+          `*RIDDHI APARTMENT — ${m.label.toUpperCase()} STATEMENT*`,
+          `--------------------------------`,
+          `Opening Balance: ${formatINR(m.opening)}`,
+          `Deposits Collected: ${formatINR(m.deposits, true)}`,
+          `Total Expenses: ${m.expenses === 0 ? "₹0" : formatINR(-m.expenses)} (Fixed ${formatINR(m.fixed)} | Variable ${formatINR(m.variable)} | Ad-hoc ${formatINR(m.adhoc)})`,
+          `Monthly Surplus/Deficit: ${formatINR(m.surplus, true)}`,
+          `*Closing Reserve Balance: ${formatINR(m.closing)}*`,
+          ``,
+          depLines.length > 0 ? `*Deposits in ${m.label}:*\n${depLines.join("\n")}` : `No deposits recorded in ${m.label}.`,
+          ``,
+          mExpLines.length > 0 ? `*Expenses in ${m.label}:*\n${mExpLines.join("\n")}` : `No expenses recorded in ${m.label}.`
+        ].join("\n");
+      }
+    }
+
+        function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    function copySummary(mode) {
+      const text = buildWhatsAppText(mode);
+      const copied = copyTextToClipboard(text);
+      if (copied) {
+        showToast("Copied! Open WhatsApp and paste in your group.");
+      } else {
+        showToast("Summary prepared for sharing.");
+      }
+    }
+
+    function shareWhatsApp(mode) {
+      const text = buildWhatsAppText(mode);
+      copyTextToClipboard(text);
+      showToast("Opening WhatsApp & copied summary to clipboard!");
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = message;
+      banner.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove("show");
+      }, 3500);
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
