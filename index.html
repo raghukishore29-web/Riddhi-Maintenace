@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Riddhi Apartment — Maintenance Tracker & Ledger</title>
+  <title>Riddhi Homes — Maintenance Tracker & Ledger</title>
   <style>
-    /* ==========================================================================
-       CSS VARIABLES & THEME TOKENS (Senior-Friendly High Contrast Palette)
-       ========================================================================== */
     :root {
       --bg-page: #F8FAFC;
       --bg-card: #FFFFFF;
@@ -39,7 +36,6 @@
       --whatsapp-green: #16A34A;
       --whatsapp-dark: #15803D;
 
-      /* Dynamic Typography Scale (Adjusted via Text Size Toggle) */
       --fs-xs: 14px;
       --fs-sm: 16px;
       --fs-base: 17px;
@@ -54,7 +50,6 @@
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
-    /* Extra Large Text Mode for Seniors */
     body.text-large {
       --fs-xs: 16px;
       --fs-sm: 18px;
@@ -64,9 +59,6 @@
       --fs-2xl: 34px;
     }
 
-    /* ==========================================================================
-       RESET & BASE STYLES
-       ========================================================================== */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -98,19 +90,14 @@
       background: none;
     }
 
-    /* ==========================================================================
-       APP LAYOUT CONTAINER
-       ========================================================================== */
     .app-container {
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding-bottom: 105px; /* Space for sticky bottom nav */
+      padding-bottom: 105px;
     }
 
-    /* ==========================================================================
-       HEADER BAR
-       ========================================================================== */
+    /* HEADER */
     .app-header {
       background-color: var(--navy-primary);
       color: #FFFFFF;
@@ -154,32 +141,83 @@
       margin-top: 4px;
     }
 
-    /* Text Size Toggle Button */
-    .text-toggle-btn {
+    .header-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: flex-end;
+    }
+
+    .header-action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 48px;
-      padding: 8px 14px;
+      min-height: 44px;
+      padding: 8px 13px;
       background-color: #FFFFFF;
       color: var(--navy-primary);
       border-radius: var(--radius-md);
       font-size: var(--fs-xs);
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      flex-shrink: 0;
       transition: transform 0.12s ease, background-color 0.15s ease;
+      white-space: nowrap;
     }
 
-    .text-toggle-btn:active {
+    .header-action-btn.active-toggle {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+    }
+
+    .header-action-btn:active {
       transform: scale(0.97);
-      background-color: #E2E8F0;
     }
 
-    /* ==========================================================================
-       MAIN CONTENT SECTIONS & CARDS
-       ========================================================================== */
+    /* GLOBAL PRIVACY / RECIPIENT BAR */
+    .privacy-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .privacy-bar-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .recipient-toggle-pill {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      background-color: var(--bg-subtle);
+      color: var(--navy-primary);
+      border: 1.5px solid var(--border-color);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .recipient-toggle-pill.active {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+      border-color: var(--navy-primary);
+    }
+
+    /* MAIN CONTENT */
     .main-content {
       padding: 16px;
       display: flex;
@@ -227,9 +265,7 @@
       margin-bottom: 14px;
     }
 
-    /* ==========================================================================
-       HERO BALANCE CARD & KPI GRID
-       ========================================================================== */
+    /* HERO BALANCE CARD & KPI GRID */
     .hero-balance-card {
       background: linear-gradient(135deg, #065F46 0%, #047857 100%);
       color: #FFFFFF;
@@ -301,17 +337,10 @@
       word-break: break-word;
     }
 
-    .kpi-box.collected .kpi-value {
-      color: var(--emerald-text);
-    }
+    .kpi-box.collected .kpi-value { color: var(--emerald-text); }
+    .kpi-box.spent .kpi-value { color: var(--rose-text); }
 
-    .kpi-box.spent .kpi-value {
-      color: var(--rose-text);
-    }
-
-    /* ==========================================================================
-       FLAT CONTRIBUTIONS & EXPENSE BREAKDOWN LISTS
-       ========================================================================== */
+    /* FLAT CONTRIBUTIONS & EXPENSE BREAKDOWN */
     .flat-list {
       display: flex;
       flex-direction: column;
@@ -332,7 +361,7 @@
     .flat-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .flat-badge {
@@ -342,9 +371,8 @@
       color: #FFFFFF;
       font-size: var(--fs-xs);
       font-weight: 800;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 6px;
-      margin-bottom: 3px;
     }
 
     .flat-badge.bank {
@@ -366,7 +394,6 @@
       flex-shrink: 0;
     }
 
-    /* Expense Progress Bars */
     .expense-list {
       display: flex;
       flex-direction: column;
@@ -427,9 +454,7 @@
       border-radius: var(--radius-full);
     }
 
-    /* ==========================================================================
-       WHATSAPP SHARE BUTTON & TOAST BANNER
-       ========================================================================== */
+    /* WHATSAPP SHARE & TOAST */
     .whatsapp-btn {
       display: flex;
       align-items: center;
@@ -498,9 +523,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ==========================================================================
-       MONTHLY VIEW CONTROLS & SUMMARY
-       ========================================================================== */
+    /* MONTHLY VIEW */
     .month-nav-bar {
       display: flex;
       flex-direction: column;
@@ -524,13 +547,6 @@
       color: var(--navy-primary);
       appearance: none;
       -webkit-appearance: none;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    body.text-large .month-select {
-      font-size: 18px;
     }
 
     .closing-callout {
@@ -608,11 +624,6 @@
       border-color: var(--border-light);
     }
 
-    .nav-step-btn:not(:disabled):active {
-      background-color: #DBEAFE;
-    }
-
-    /* Monthly Statement Breakdown Table-like Rows */
     .statement-rows {
       display: flex;
       flex-direction: column;
@@ -681,16 +692,13 @@
       color: var(--rose-text);
     }
 
-    /* ==========================================================================
-       TRANSACTION LEDGER CARDS (Used in Monthly View & All Entries)
-       ========================================================================== */
+    /* TRANSACTION CARDS & ACCORDIONS */
     .tx-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* Grouped Sections inside Monthly View */
     .tx-group-box {
       display: flex;
       flex-direction: column;
@@ -732,7 +740,6 @@
       font-weight: 900;
     }
 
-    /* Collapsible Month Accordions inside All Entries */
     .accordion-controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -754,10 +761,6 @@
       gap: 6px;
     }
 
-    .accordion-ctrl-btn:active {
-      background-color: var(--bg-subtle);
-    }
-
     .month-accordion {
       background-color: var(--bg-card);
       border: 1.5px solid var(--border-color);
@@ -776,11 +779,6 @@
       align-items: center;
       gap: 10px;
       text-align: left;
-      transition: background-color 0.15s ease;
-    }
-
-    .month-accordion-header:active {
-      background-color: var(--bg-subtle);
     }
 
     .month-accordion.expanded .month-accordion-header {
@@ -886,13 +884,8 @@
       gap: 8px;
     }
 
-    .tx-card.deposit {
-      border-left-color: var(--emerald-accent);
-    }
-
-    .tx-card.expense {
-      border-left-color: var(--rose-accent);
-    }
+    .tx-card.deposit { border-left-color: var(--emerald-accent); }
+    .tx-card.expense { border-left-color: var(--rose-accent); }
 
     .tx-top {
       display: flex;
@@ -939,14 +932,14 @@
       border-radius: var(--radius-full);
     }
 
+    .tx-tag.unit {
+      background-color: var(--navy-primary);
+      color: #FFFFFF;
+    }
+
     .tx-tag.party {
       background-color: var(--navy-light);
       color: var(--navy-accent);
-    }
-
-    .tx-tag.cat {
-      background-color: var(--bg-subtle);
-      color: var(--text-secondary);
     }
 
     .tx-note {
@@ -959,9 +952,7 @@
       line-height: 1.4;
     }
 
-    /* ==========================================================================
-       ALL ENTRIES SEARCH & FILTER CONTROLS
-       ========================================================================== */
+    /* SEARCH & FILTERS */
     .search-box {
       position: relative;
       width: 100%;
@@ -1008,9 +999,7 @@
       justify-content: center;
     }
 
-    .clear-search-btn.visible {
-      display: flex;
-    }
+    .clear-search-btn.visible { display: flex; }
 
     .filter-group-label {
       font-size: var(--fs-xs);
@@ -1035,7 +1024,6 @@
       font-size: var(--fs-sm);
       font-weight: 700;
       color: var(--text-secondary);
-      transition: all 0.12s ease;
     }
 
     .filter-pill.active {
@@ -1056,9 +1044,7 @@
       color: var(--text-secondary);
     }
 
-    /* ==========================================================================
-       STICKY BOTTOM NAVIGATION BAR (3 Large Senior-Friendly Tabs)
-       ========================================================================== */
+    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1091,7 +1077,6 @@
       color: var(--text-secondary);
       font-size: var(--fs-xs);
       font-weight: 700;
-      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .nav-tab.active {
@@ -1118,7 +1103,6 @@
 </head>
 <body>
 
-  <!-- Toast Confirmation Banner -->
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="20 6 9 17 4 12"></polyline>
@@ -1127,9 +1111,6 @@
   </div>
 
   <div class="app-container">
-    <!-- ======================================================================
-         HEADER
-         ====================================================================== -->
     <header class="app-header">
       <div class="header-top">
         <div>
@@ -1137,23 +1118,38 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
             </svg>
-            <span>APARTMENT ACCOUNTS</span>
+            <span>RIDDHI HOMES ACCOUNTS</span>
           </div>
           <h1 class="app-title">Riddhi Maintenance Tracker</h1>
           <p class="app-subtitle">Aug 2025 – Nov 2026 • Updated Ledger</p>
         </div>
 
-        <button id="textSizeBtn" class="text-toggle-btn" onclick="toggleTextSize()" aria-label="Toggle Text Size">
-          <span style="font-size: 16px;">Aa</span>
-          <span id="textSizeLabel">Large Text</span>
-        </button>
+        <div class="header-controls">
+          <button id="textSizeBtn" class="header-action-btn" onclick="toggleTextSize()" aria-label="Toggle Text Size">
+            <span style="font-size: 15px;">Aa</span>
+            <span id="textSizeLabel">Large Text</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main class="main-content">
-      <!-- ====================================================================
-           TAB 1 (DEFAULT): MONTHLY VIEW
-           ==================================================================== -->
+      <!-- GLOBAL RECIPIENT NAMES TOGGLE BAR (Applies across ALL deposits, expenses, tabs & WhatsApp share) -->
+      <div class="privacy-bar">
+        <div class="privacy-bar-info">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          <span id="recipientStatusText">Recipient Names: Hidden</span>
+        </div>
+        <button id="toggleRecipientsBtn" type="button" class="recipient-toggle-pill" onclick="toggleRecipientNames()" aria-pressed="false">
+          Show Recipient Names
+        </button>
+      </div>
+
+      <!-- TAB 1: MONTHLY VIEW -->
       <section id="tab-monthly" class="tab-panel active" aria-label="Monthly Summary">
         <div class="card">
           <h2 class="section-title">Select Month</h2>
@@ -1169,7 +1165,6 @@
               </div>
             </div>
 
-            <!-- Dedicated Full-Width Closing Balance Callout (Never Truncates) -->
             <div id="monthClosingCallout" class="closing-callout">
               <span id="monthClosingLabel" class="closing-callout-label">Nov 2026 Closing Balance</span>
               <span id="monthClosingValue" class="closing-callout-val">₹23,213</span>
@@ -1192,7 +1187,6 @@
           </div>
         </div>
 
-        <!-- Monthly Financial Summary Card -->
         <div class="card">
           <h2 id="monthlyCardHeading" class="section-title">Nov 2026 Statement</h2>
           <p class="section-desc">Opening balance, collections, expenses, and closing reserve.</p>
@@ -1216,19 +1210,15 @@
           </div>
         </div>
 
-        <!-- Monthly Transactions Grouped into Deposits & Expenses -->
         <div id="monthlyGroupedTransactions" style="display: flex; flex-direction: column; gap: 18px;"></div>
       </section>
 
-      <!-- ====================================================================
-           TAB 2: ALL ENTRIES (GROUPED BY MONTH WITH COLLAPSE / EXPAND)
-           ==================================================================== -->
+      <!-- TAB 2: ALL ENTRIES -->
       <section id="tab-entries" class="tab-panel" aria-label="All Ledger Entries">
         <div class="card">
           <h2 class="section-title">Search &amp; Filter Ledger</h2>
           <p class="section-desc">Tap any month header below to expand or collapse its transactions.</p>
 
-          <!-- Search Input -->
           <div class="search-box" style="margin-bottom: 14px;">
             <div class="search-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1246,7 +1236,6 @@
             <button id="clearSearchBtn" class="clear-search-btn" onclick="clearSearch()" aria-label="Clear search">✕</button>
           </div>
 
-          <!-- Type Filter Pills -->
           <div style="margin-bottom: 14px;">
             <span class="filter-group-label">Entry Type</span>
             <div id="typeFilterPills" class="filter-pills">
@@ -1256,7 +1245,6 @@
             </div>
           </div>
 
-          <!-- Flat Filter Pills -->
           <div>
             <span class="filter-group-label">Filter by Flat</span>
             <div id="flatFilterPills" class="filter-pills">
@@ -1269,13 +1257,6 @@
           </div>
         </div>
 
-                <!-- Recipient Name Toggle Bar -->
-        <div class="results-bar" style="background-color: var(--bg-card); border: 1.5px solid var(--border-color);">
-          <span>Expense Recipient Names (Hidden by default)</span>
-          <button id="toggleRecipientsBtn" type="button" class="filter-pill" style="min-height: 38px; padding: 6px 12px; font-size: var(--fs-xs);" onclick="toggleRecipientNames()" aria-pressed="false">Show Recipients</button>
-        </div>
-
-        <!-- Results Counter & Expand/Collapse All Controls -->
         <div class="results-bar">
           <span id="resultsCountText">Showing 114 entries</span>
           <button onclick="resetAllFilters()" style="color: var(--navy-accent); font-weight: 800; text-decoration: underline;">Reset Filters</button>
@@ -1296,15 +1277,11 @@
           </button>
         </div>
 
-        <!-- Month-Grouped Collapsible Transactions List -->
         <div id="allEntriesList" class="tx-list"></div>
       </section>
 
-      <!-- ====================================================================
-           TAB 3 (LAST): OVERVIEW
-           ==================================================================== -->
+      <!-- TAB 3: OVERVIEW -->
       <section id="tab-overview" class="tab-panel" aria-label="Overall Summary">
-        <!-- Hero Net Balance Card -->
         <div class="hero-balance-card">
           <div class="hero-label">Net Closing Reserve Balance</div>
           <div class="hero-amount">₹23,213</div>
@@ -1316,19 +1293,17 @@
           </div>
         </div>
 
-        <!-- Total Collected vs Total Spent -->
         <div class="kpi-grid">
           <div class="kpi-box collected">
-            <div class="kpi-title">Total Collected</div>
+            <div class="kpi-title">Total Collections</div>
             <div class="kpi-value">₹1,66,990</div>
           </div>
           <div class="kpi-box spent">
-            <div class="kpi-title">Total Spent</div>
+            <div class="kpi-title">Total Expenditure</div>
             <div class="kpi-value">₹1,43,777</div>
           </div>
         </div>
 
-        <!-- WhatsApp Share Card (Overall) -->
         <div class="card">
           <h2 class="section-title">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2">
@@ -1352,26 +1327,21 @@
           </button>
         </div>
 
-        <!-- Flat-Wise Contributions -->
         <div class="card">
-          <h2 class="section-title">Flat-Wise Contributions</h2>
-          <p class="section-desc">Standard Monthly Maintenance: ₹3,000 per flat (Total: ₹1,66,990)</p>
+          <h2 class="section-title">Maintenance Collections &amp; Available Funds</h2>
+          <p class="section-desc">Monthly Dues: ₹3,000 per flat (Total Collected: ₹1,66,990)</p>
           <div id="flatContributionsList" class="flat-list"></div>
         </div>
 
-        <!-- Expense Category Breakdown -->
         <div class="card">
-          <h2 class="section-title">Where Money Was Spent</h2>
-          <p class="section-desc">Category-wise expenditure breakdown (Total: ₹1,43,777)</p>
+          <h2 class="section-title">Expenditure Breakdown &amp; Disbursements</h2>
+          <p class="section-desc">Category-wise expenditure breakdown (Total Spent: ₹1,43,777)</p>
           <div id="expenseBreakdownList" class="expense-list"></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ========================================================================
-       STICKY BOTTOM NAVIGATION BAR (Monthly View -> All Entries -> Overview)
-       ======================================================================== -->
   <nav class="bottom-nav" aria-label="Main Navigation">
     <div class="bottom-nav-inner">
       <button id="nav-btn-monthly" class="nav-tab active" onclick="switchTab('monthly')">
@@ -1398,20 +1368,17 @@
   </nav>
 
   <script>
-    /* ==========================================================================
-       EMBEDDED VERIFIED DATASET (Riddhi Apartment Maintenance Tracker)
-       ========================================================================== */
     const OVERALL_SUMMARY = {
       period: "Aug 2025 – Nov 2026",
       netBalance: 23213,
-      status: "Healthy - Above Target Buffer",
+      status: "Healthy — Above Target Buffer",
       totalCollected: 166990,
       totalSpent: 143777,
       flatContributions: [
-        { unit: "Flat 101", owner: "Venkateswarulu/ Rama Devi Mudiganti", amount: 41162, isBank: false },
-        { unit: "Flat 201", owner: "Raghu Kishore/ Gowry", amount: 42162, isBank: false },
-        { unit: "Flat 301", owner: "Rama Narayana Rao", amount: 42385, isBank: false },
-        { unit: "Flat 401", owner: "Mallijarjunudu Vattem", amount: 41162, isBank: false },
+        { unit: "Flat 101", owner: "Venkateswarulu/ Rama Devi M", amount: 41162, isBank: false },
+        { unit: "Flat 201", owner: "Raghu Kishore R", amount: 42162, isBank: false },
+        { unit: "Flat 301", owner: "Rama Narayana Rao M V", amount: 42385, isBank: false },
+        { unit: "Flat 401", owner: "Mallikarjunudu V", amount: 41162, isBank: false },
         { unit: "Bank Account", owner: "Savings Account Interest Credit", amount: 119, isBank: true }
       ],
       expenseBreakdown: [
@@ -1427,161 +1394,21 @@
       ]
     };
 
-        // Ordered Reverse Chronological (Nov 2026 first -> Aug 2025 last)
-    const MONTHLY_SUMMARIES = [
-      {"key": "2026-11", "label": "Nov 2026", "opening": 20325, "deposits": 12000, "expenses": 9112, "fixed": 6500, "variable": 2412, "adhoc": 200, "surplus": 2888, "closing": 23213},
-      {"key": "2026-10", "label": "Oct 2026", "opening": 18604, "deposits": 12000, "expenses": 10279, "fixed": 6500, "variable": 3779, "adhoc": 0, "surplus": 1721, "closing": 20325},
-      {"key": "2026-09", "label": "Sep 2026", "opening": 15440, "deposits": 12119, "expenses": 8955, "fixed": 6500, "variable": 2455, "adhoc": 0, "surplus": 3164, "closing": 18604},
-      {"key": "2026-08", "label": "Aug 2026", "opening": 23865, "deposits": 12000, "expenses": 20425, "fixed": 6500, "variable": 4175, "adhoc": 9750, "surplus": -8425, "closing": 15440},
-      {"key": "2026-07", "label": "Jul 2026", "opening": 23205, "deposits": 12000, "expenses": 11340, "fixed": 6500, "variable": 3280, "adhoc": 1560, "surplus": 660, "closing": 23865},
-      {"key": "2026-06", "label": "Jun 2026", "opening": 19545, "deposits": 19000, "expenses": 15340, "fixed": 6500, "variable": 1640, "adhoc": 7200, "surplus": 3660, "closing": 23205},
-      {"key": "2026-05", "label": "May 2026", "opening": 18490, "deposits": 12000, "expenses": 10945, "fixed": 6500, "variable": 4445, "adhoc": 0, "surplus": 1055, "closing": 19545},
-      {"key": "2026-04", "label": "Apr 2026", "opening": 15679, "deposits": 12000, "expenses": 9189, "fixed": 6500, "variable": 1489, "adhoc": 1200, "surplus": 2811, "closing": 18490},
-      {"key": "2026-03", "label": "Mar 2026", "opening": 12208, "deposits": 12000, "expenses": 8529, "fixed": 6500, "variable": 1629, "adhoc": 400, "surplus": 3471, "closing": 15679},
-      {"key": "2026-02", "label": "Feb 2026", "opening": 8586, "deposits": 12000, "expenses": 8378, "fixed": 6500, "variable": 1578, "adhoc": 300, "surplus": 3622, "closing": 12208},
-      {"key": "2026-01", "label": "Jan 2026", "opening": 4424, "deposits": 12000, "expenses": 7838, "fixed": 6500, "variable": 1338, "adhoc": 0, "surplus": 4162, "closing": 8586},
-      {"key": "2025-12", "label": "Dec 2025", "opening": 1483, "deposits": 10854, "expenses": 7913, "fixed": 6500, "variable": 1413, "adhoc": 0, "surplus": 2941, "closing": 4424},
-      {"key": "2025-11", "label": "Nov 2025", "opening": -1200, "deposits": 10940, "expenses": 8257, "fixed": 6500, "variable": 1757, "adhoc": 0, "surplus": 2683, "closing": 1483},
-      {"key": "2025-10", "label": "Oct 2025", "opening": 0, "deposits": 1648, "expenses": 2848, "fixed": 0, "variable": 1648, "adhoc": 1200, "surplus": -1200, "closing": -1200},
-      {"key": "2025-09", "label": "Sep 2025", "opening": 0, "deposits": 4429, "expenses": 4429, "fixed": 0, "variable": 4429, "adhoc": 0, "surplus": 0, "closing": 0},
-      {"key": "2025-08", "label": "Aug 2025", "opening": 0, "deposits": 0, "expenses": 0, "fixed": 0, "variable": 0, "adhoc": 0, "surplus": 0, "closing": 0}
-    ];
+    const MONTHLY_SUMMARIES = [{"key": "2026-11", "label": "Nov 2026", "opening": 20325, "deposits": 12000, "expenses": 9112, "fixed": 6500, "variable": 2412, "adhoc": 200, "surplus": 2888, "closing": 23213}, {"key": "2026-10", "label": "Oct 2026", "opening": 18604, "deposits": 12000, "expenses": 10279, "fixed": 6500, "variable": 3779, "adhoc": 0, "surplus": 1721, "closing": 20325}, {"key": "2026-09", "label": "Sep 2026", "opening": 15440, "deposits": 12119, "expenses": 8955, "fixed": 6500, "variable": 2455, "adhoc": 0, "surplus": 3164, "closing": 18604}, {"key": "2026-08", "label": "Aug 2026", "opening": 23865, "deposits": 12000, "expenses": 20425, "fixed": 6500, "variable": 4175, "adhoc": 9750, "surplus": -8425, "closing": 15440}, {"key": "2026-07", "label": "Jul 2026", "opening": 23205, "deposits": 12000, "expenses": 11340, "fixed": 6500, "variable": 3280, "adhoc": 1560, "surplus": 660, "closing": 23865}, {"key": "2026-06", "label": "Jun 2026", "opening": 19545, "deposits": 19000, "expenses": 15340, "fixed": 6500, "variable": 1640, "adhoc": 7200, "surplus": 3660, "closing": 23205}, {"key": "2026-05", "label": "May 2026", "opening": 18490, "deposits": 12000, "expenses": 10945, "fixed": 6500, "variable": 4445, "adhoc": 0, "surplus": 1055, "closing": 19545}, {"key": "2026-04", "label": "Apr 2026", "opening": 15679, "deposits": 12000, "expenses": 9189, "fixed": 6500, "variable": 1489, "adhoc": 1200, "surplus": 2811, "closing": 18490}, {"key": "2026-03", "label": "Mar 2026", "opening": 12208, "deposits": 12000, "expenses": 8529, "fixed": 6500, "variable": 1629, "adhoc": 400, "surplus": 3471, "closing": 15679}, {"key": "2026-02", "label": "Feb 2026", "opening": 8586, "deposits": 12000, "expenses": 8378, "fixed": 6500, "variable": 1578, "adhoc": 300, "surplus": 3622, "closing": 12208}, {"key": "2026-01", "label": "Jan 2026", "opening": 4424, "deposits": 12000, "expenses": 7838, "fixed": 6500, "variable": 1338, "adhoc": 0, "surplus": 4162, "closing": 8586}, {"key": "2025-12", "label": "Dec 2025", "opening": 1483, "deposits": 10854, "expenses": 7913, "fixed": 6500, "variable": 1413, "adhoc": 0, "surplus": 2941, "closing": 4424}, {"key": "2025-11", "label": "Nov 2025", "opening": -1200, "deposits": 10940, "expenses": 8257, "fixed": 6500, "variable": 1757, "adhoc": 0, "surplus": 2683, "closing": 1483}, {"key": "2025-10", "label": "Oct 2025", "opening": 0, "deposits": 1648, "expenses": 2848, "fixed": 0, "variable": 1648, "adhoc": 1200, "surplus": -1200, "closing": -1200}, {"key": "2025-09", "label": "Sep 2025", "opening": 0, "deposits": 4429, "expenses": 4429, "fixed": 0, "variable": 4429, "adhoc": 0, "surplus": 0, "closing": 0}, {"key": "2025-08", "label": "Aug 2025", "opening": 0, "deposits": 0, "expenses": 0, "fixed": 0, "variable": 0, "adhoc": 0, "surplus": 0, "closing": 0}];
 
-        // All 114 Transactions Ledger Entries
-    const TRANSACTIONS = [
-      {"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-11-03", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-11-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1912, "note": ""},
-      {"date": "2026-11-27", "type": "Variable Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -500, "note": "Paid by Mr. Mallikarjun. Reimbursed."},
-      {"date": "2026-11-02", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Muggu", "party": "Watchman (Appa Rao)", "amount": -100, "note": ""},
-      {"date": "2026-11-27", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Dead animal removal charges to GHMC", "party": "GHMC Sanitation Team", "amount": -100, "note": "Paid by Mr. Mallikarjun. Reimbursed."},
-      {"date": "2026-10-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-10-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-10-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-10-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -2279, "note": ""},
-      {"date": "2026-10-31", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance done on 15-Oct. Payment made on 31st Oct."},
-      {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-09-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-09-14", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -2455, "note": ""},
-      {"date": "2026-09-29", "type": "Deposit", "category": "Interest Credit", "desc": "Bank Interest Credit", "party": "Bank Account", "amount": 119, "note": ""},
-      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-08-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-08-10", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -2675, "note": ""},
-      {"date": "2026-08-04", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": ""},
-      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Purchase of ledger book", "party": "Stationery Store", "amount": -100, "note": ""},
-      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor extraction & reinstallation", "party": "Sataiah Bore Mechanic", "amount": -6670, "note": "Break-up: Motor extraction & Labour charges to Sataiah - 5500 + Material charge - 450 + 120 + Replacement Bolt/ Nut - 200"},
-      {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor dismantling & cleaning", "party": "Motor winding vendor", "amount": -2200, "note": ""},
-      {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor inspection", "party": "Sataiah Bore Mechanic", "amount": -400, "note": ""},
-      {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Civil work", "desc": "Cement enclosure for East Bore Motor", "party": "Mestri + Amar Hardware", "amount": -380, "note": "Mestri charges + Cement charges"},
-      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-07-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-07-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-07-03", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1780, "note": ""},
-      {"date": "2026-07-27", "type": "Variable Exp", "category": "Diesel Generator Maintenance", "desc": "Diesel Generator maintenance", "party": "Pinnacle Generator Technician", "amount": -1500, "note": "Payment done by Mr. Mallikarjun. Reimbursed from association account."},
-      {"date": "2026-07-29", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Tank Cleaning", "party": "Mestri/ Labour", "amount": -1560, "note": "500 per tank + 60 for bleach powder"},
-      {"date": "2026-06-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-06-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-06-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-06-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-06-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-06-05", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1640, "note": ""},
-      {"date": "2026-06-10", "type": "Ad Hoc Exp", "category": "Lift Repair", "desc": "Lift doors sensor replacement", "party": "Lift Vendor Mudaseeruddin", "amount": -7000, "note": ""},
-      {"date": "2026-06-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 101", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 1750, "note": "Paid for lift sensor replacement"},
-      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 201", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 1750, "note": "Paid for lift sensor replacement"},
-      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 301", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1750, "note": "Paid for lift sensor replacement"},
-      {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 401", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 1750, "note": "Paid for lift sensor replacement"},
-      {"date": "2026-06-19", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Transformer fuse repair by Lineman", "party": "Lineman", "amount": -200, "note": ""},
-      {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-05-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-05-02", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1445, "note": ""},
-      {"date": "2026-05-01", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance charges for Feb servicing paid in May"},
-      {"date": "2026-05-22", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "party": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance charges for May servicing"},
-      {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": ""},
-      {"date": "2026-04-30", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-04-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-04-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-04-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1489, "note": ""},
-      {"date": "2026-04-11", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1000 Rs. Diesel Fuel", "party": "Indian Oil Corp", "amount": -1000, "note": ""},
-      {"date": "2026-04-23", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -200, "note": ""},
-      {"date": "2026-03-25", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 from March started by Mr. Venkateswarulu"},
-      {"date": "2026-03-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-03-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-03-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-03-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-03-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1629, "note": ""},
-      {"date": "2026-03-11", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Floor Broom + Long Broom + Floor Cleaner", "party": "Kirana Store", "amount": -400, "note": ""},
-      {"date": "2026-02-14", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
-      {"date": "2026-02-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-02-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-02-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-02-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-02-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1578, "note": ""},
-      {"date": "2026-02-03", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "party": "Lineman", "amount": -300, "note": ""},
-      {"date": "2026-01-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder on Gpay, not PhonePe"},
-      {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2026-01-06", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3000, "note": ""},
-      {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2026-01-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2026-01-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1338, "note": ""},
-      {"date": "2025-12-12", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
-      {"date": "2025-12-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2025-12-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1854, "note": ""},
-      {"date": "2025-12-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2025-12-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2025-12-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1413, "note": ""},
-      {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 3000, "note": "Payment for 101 by Builder until Feb"},
-      {"date": "2025-11-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 3000, "note": ""},
-      {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 1940, "note": ""},
-      {"date": "2025-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 3000, "note": ""},
-      {"date": "2025-11-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Maintenance Nov 2025", "party": "Watchman (Appa Rao)", "amount": -6500, "note": ""},
-      {"date": "2025-11-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1757, "note": ""},
-      {"date": "2025-10-22", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 412, "note": "Payment for 101 by Builder until Feb"},
-      {"date": "2025-10-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 412, "note": ""},
-      {"date": "2025-10-13", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 412, "note": ""},
-      {"date": "2025-10-23", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 412, "note": ""},
-      {"date": "2025-10-12", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -1648, "note": ""},
-      {"date": "2025-10-25", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1200 Rs. Diesel fuel", "party": "Indian Oil Corp", "amount": -1200, "note": ""},
-      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 101 (Venkateswarulu/ Rama Devi Mudiganti)", "amount": 0, "note": ""},
-      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 201 (Raghu Kishore/ Gowry)", "amount": 1000, "note": ""},
-      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 301 (Rama Narayana Rao)", "amount": 3429, "note": ""},
-      {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "party": "Flat 401 (Mallijarjunudu Vattem)", "amount": 0, "note": ""},
-      {"date": "2025-09-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "party": "TGSPDCL", "amount": -4429, "note": ""}
-    ];
+    const TRANSACTIONS = [{"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 101 - Maintenance", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 201 - Maintenance", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-11-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 301 - Maintenance", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 401 - Maintenance", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-11-03", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-11-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1912, "note": ""}, {"date": "2026-11-27", "type": "Variable Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "unit": "", "recipient": "Lineman", "amount": -500, "note": "Paid by Mr. Mallikarjun. Reimbursed."}, {"date": "2026-11-02", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Muggu Powder", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -100, "note": ""}, {"date": "2026-11-27", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Dead animal removal charges to GHMC", "unit": "", "recipient": "GHMC Sanitation Team", "amount": -100, "note": "Paid by Mr. Mallikarjun. Reimbursed."}, {"date": "2026-10-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 101 - Maintenance", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 201 - Maintenance", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-10-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 301 - Maintenance", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-10-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Flat 401 - Maintenance", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-10-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-10-07", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area Electricity Bill", "unit": "", "recipient": "TGSPDCL", "amount": -2279, "note": ""}, {"date": "2026-10-31", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "unit": "", "recipient": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance done on 15-Oct. Payment made on 31st Oct."}, {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-09-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-09-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Sep 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-09-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-09-14", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -2455, "note": ""}, {"date": "2026-09-29", "type": "Deposit", "category": "Interest Credit", "desc": "Interest Credit", "unit": "Bank Account", "recipient": "Savings Account Interest Credit", "amount": 119, "note": ""}, {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-08-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Aug 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-08-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-08-10", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -2675, "note": ""}, {"date": "2026-08-04", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "unit": "", "recipient": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": ""}, {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Purchase of ledger book", "unit": "", "recipient": "Stationery Store", "amount": -100, "note": ""}, {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor extraction & reinstallation", "unit": "", "recipient": "Sataiah Bore Mechanic", "amount": -6670, "note": "Break-up: Motor extraction & Labour charges to Sataiah - 5500 + Material charge - 450 + 120 + Replacement Bolt/ Nut - 200"}, {"date": "2026-08-18", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor dismantling & cleaning", "unit": "", "recipient": "Motor winding vendor", "amount": -2200, "note": ""}, {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Motor Repair", "desc": "Bore motor inspection", "unit": "", "recipient": "Sataiah Bore Mechanic", "amount": -400, "note": ""}, {"date": "2026-08-02", "type": "Ad Hoc Exp", "category": "Civil work", "desc": "Cement enclosure for East Bore Motor", "unit": "", "recipient": "Mestri + Amar Hardware", "amount": -380, "note": "Mestri charges + Cement charges"}, {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-07-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-07-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jul 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-07-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-07-03", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1780, "note": ""}, {"date": "2026-07-27", "type": "Variable Exp", "category": "Diesel Generator Maintenance", "desc": "Diesel Generator maintenance", "unit": "", "recipient": "Pinnacle Generator Technician", "amount": -1500, "note": "Payment done by Mr. Mallikarjun. Reimbursed from association account."}, {"date": "2026-07-29", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Tank Cleaning", "unit": "", "recipient": "Mestri/ Labour", "amount": -1560, "note": "500 per tank + 60 for bleach powder"}, {"date": "2026-06-07", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-06-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-06-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-06-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Jun 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-06-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-06-05", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1640, "note": ""}, {"date": "2026-06-10", "type": "Ad Hoc Exp", "category": "Lift Repair", "desc": "Lift doors sensor replacement", "unit": "", "recipient": "Lift Vendor Mudaseeruddin", "amount": -7000, "note": ""}, {"date": "2026-06-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 101", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 1750, "note": "Paid for lift sensor replacement"}, {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 201", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 1750, "note": "Paid for lift sensor replacement"}, {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 301", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 1750, "note": "Paid for lift sensor replacement"}, {"date": "2026-06-10", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Lift Repair charges - 401", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 1750, "note": "Paid for lift sensor replacement"}, {"date": "2026-06-19", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Transformer fuse repair by Lineman", "unit": "", "recipient": "Lineman", "amount": -200, "note": ""}, {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-05-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-05-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance May 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-05-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-05-02", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1445, "note": ""}, {"date": "2026-05-01", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "unit": "", "recipient": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance charges for Feb servicing paid in May"}, {"date": "2026-05-22", "type": "Variable Exp", "category": "Lift Maintenance", "desc": "Lift routine servicing & oil check", "unit": "", "recipient": "Lift Vendor Mudaseeruddin", "amount": -1500, "note": "Maintenance charges for May servicing"}, {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": ""}, {"date": "2026-04-30", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-04-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-04-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Apr 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-04-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-04-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1489, "note": ""}, {"date": "2026-04-11", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1000 Rs. Diesel Fuel", "unit": "", "recipient": "Indian Oil Corp", "amount": -1000, "note": ""}, {"date": "2026-04-23", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "unit": "", "recipient": "Lineman", "amount": -200, "note": ""}, {"date": "2026-03-25", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": "Payment for 101 from March started by Mr. Venkateswarulu"}, {"date": "2026-03-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-03-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-03-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Mar 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-03-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-03-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1629, "note": ""}, {"date": "2026-03-11", "type": "Ad Hoc Exp", "category": "Housekeeping & Cleaning Supplies", "desc": "Floor Broom + Long Broom + Floor Cleaner", "unit": "", "recipient": "Kirana Store", "amount": -400, "note": ""}, {"date": "2026-02-14", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": "Payment for 101 by Builder until Feb"}, {"date": "2026-02-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-02-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-02-04", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-02-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-02-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1578, "note": ""}, {"date": "2026-02-03", "type": "Ad Hoc Exp", "category": "Electrical Repairs", "desc": "Voltage fluctation repair by Lineman", "unit": "", "recipient": "Lineman", "amount": -300, "note": ""}, {"date": "2026-01-11", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": "Payment for 101 by Builder on Gpay, not PhonePe"}, {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2026-01-06", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3000, "note": ""}, {"date": "2026-01-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Feb 2026", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2026-01-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2026-01-11", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1338, "note": ""}, {"date": "2025-12-12", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": "Payment for 101 by Builder until Feb"}, {"date": "2025-12-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2025-12-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 1854, "note": ""}, {"date": "2025-12-05", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Dec 2025", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2025-12-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Salary for Watchman", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2025-12-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1413, "note": ""}, {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 3000, "note": "Payment for 101 by Builder until Feb"}, {"date": "2025-11-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 3000, "note": ""}, {"date": "2025-11-03", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 1940, "note": ""}, {"date": "2025-11-02", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Nov 2025", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 3000, "note": ""}, {"date": "2025-11-01", "type": "Fixed Exp", "category": "Watchman Salary", "desc": "Monthly Maintenance Nov 2025", "unit": "", "recipient": "Watchman (Appa Rao)", "amount": -6500, "note": ""}, {"date": "2025-11-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1757, "note": ""}, {"date": "2025-10-22", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 412, "note": "Payment for 101 by Builder until Feb"}, {"date": "2025-10-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 412, "note": ""}, {"date": "2025-10-13", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 412, "note": ""}, {"date": "2025-10-23", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance Oct 2025", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 412, "note": ""}, {"date": "2025-10-12", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -1648, "note": ""}, {"date": "2025-10-25", "type": "Ad Hoc Exp", "category": "Diesel Generator Maintenance", "desc": "1200 Rs. Diesel fuel", "unit": "", "recipient": "Indian Oil Corp", "amount": -1200, "note": ""}, {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "unit": "Flat 101", "recipient": "Venkateswarulu/ Rama Devi M", "amount": 0, "note": ""}, {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "unit": "Flat 201", "recipient": "Raghu Kishore R", "amount": 1000, "note": ""}, {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "unit": "Flat 301", "recipient": "Rama Narayana Rao M V", "amount": 3429, "note": ""}, {"date": "2025-09-01", "type": "Deposit", "category": "Maintenance Deposit", "desc": "Monthly Maintenance for Aug & Sep 2025", "unit": "Flat 401", "recipient": "Mallikarjunudu V", "amount": 0, "note": ""}, {"date": "2025-09-01", "type": "Variable Exp", "category": "Common Electricity", "desc": "Common Area, Pump & Lift Meter Bill", "unit": "", "recipient": "TGSPDCL", "amount": -4429, "note": ""}];
 
-        /* ==========================================================================
-       APP STATE
-       ========================================================================== */
     let currentTab = "monthly";
-    let selectedMonthIdx = 0; // 0 = Nov 2026 (Latest)
+    let selectedMonthIdx = 0;
     let filterType = "ALL";
     let filterFlat = "ALL";
     let searchQuery = "";
     let isLargeText = false;
     let toastTimeout = null;
-    // Track expanded months in All Entries (default top 2 months expanded)
     let expandedMonths = new Set(["2026-11", "2026-10"]);
+    // Hidden by default across ALL deposits and expenses
     let showRecipientNames = false;
 
-    /* ==========================================================================
-       INDIAN RUPEE FORMATTING & DATE HELPERS
-       ========================================================================== */
     function formatINR(num, showPlus = false) {
       const absVal = Math.abs(num);
       const formatted = absVal.toLocaleString("en-IN");
@@ -1599,9 +1426,15 @@
       return `${day} ${monthName} ${parts[0]}`;
     }
 
-    /* ==========================================================================
-       INITIALIZATION & RENDER FUNCTIONS
-       ========================================================================== */
+    function maskNotesIfHidden(noteText) {
+      if (!noteText) return "";
+      if (showRecipientNames) return noteText;
+      return noteText
+        .replace(/Mr\.\s*Mallikarjun/gi, "Resident")
+        .replace(/Mr\.\s*Venkateswarulu/gi, "Flat 101 Owner")
+        .replace(/Sataiah/gi, "Technician");
+    }
+
     function initApp() {
       renderOverview();
       populateMonthSelector();
@@ -1610,19 +1443,17 @@
     }
 
     function renderOverview() {
-      // 1. Flat-wise Contributions
       const flatContainer = document.getElementById("flatContributionsList");
       flatContainer.innerHTML = OVERALL_SUMMARY.flatContributions.map(item => `
         <div class="flat-item">
           <div class="flat-info">
             <span class="flat-badge ${item.isBank ? 'bank' : ''}">${item.unit}</span>
-            <span class="flat-owner">${item.owner}</span>
+            ${showRecipientNames ? `<span class="flat-owner">${item.owner}</span>` : ""}
           </div>
           <div class="flat-amount">${formatINR(item.amount)}</div>
         </div>
       `).join("");
 
-      // 2. Expense Breakdown
       const expContainer = document.getElementById("expenseBreakdownList");
       const totalExp = OVERALL_SUMMARY.totalSpent;
       expContainer.innerHTML = OVERALL_SUMMARY.expenseBreakdown.map(exp => {
@@ -1659,25 +1490,20 @@
       const m = MONTHLY_SUMMARIES[selectedMonthIdx];
       document.getElementById("monthSelector").value = selectedMonthIdx;
 
-      // Update dedicated Closing Balance Callout (never clips on mobile)
       const callout = document.getElementById("monthClosingCallout");
       callout.classList.toggle("negative", m.closing < 0);
       document.getElementById("monthClosingLabel").textContent = `${m.label} Closing Balance`;
       document.getElementById("monthClosingValue").textContent = formatINR(m.closing);
 
-      // Update Prev / Next buttons (Note: index 0 is Nov 2026 latest, index 15 is Aug 2025 earliest)
       document.getElementById("prevMonthBtn").disabled = selectedMonthIdx >= MONTHLY_SUMMARIES.length - 1;
       document.getElementById("nextMonthBtn").disabled = selectedMonthIdx <= 0;
 
-      // Update Headings & Share Button Label
       document.getElementById("monthlyCardHeading").textContent = `${m.label} Statement`;
       document.getElementById("shareMonthBtnLabel").textContent = `Share ${m.label} on WhatsApp`;
 
-      // Surplus class
       const surplusClass = m.surplus > 0 ? "val-pos" : (m.surplus < 0 ? "val-neg" : "val-neutral");
       const openingClass = m.opening < 0 ? "val-neg" : "val-neutral";
 
-      // Render Statement Summary Rows
       document.getElementById("monthlyStatementBody").innerHTML = `
         <div class="statement-row">
           <span class="st-label">Opening Balance</span>
@@ -1717,7 +1543,6 @@
         </div>
       `;
 
-      // Group month transactions into Deposits Received (+) and Expenses Paid (-)
       const monthTx = TRANSACTIONS.filter(tx => tx.date.startsWith(m.key));
       const depositsList = monthTx.filter(tx => tx.type === "Deposit");
       const expensesList = monthTx.filter(tx => tx.type !== "Deposit");
@@ -1748,7 +1573,7 @@
             <span class="tx-group-total">${depositsTotal === 0 ? '₹0' : formatINR(depositsTotal, true)}</span>
           </div>
           ${depositsList.length > 0
-            ? `<div class="tx-list">${depositsList.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: false })).join("")}</div>`
+            ? `<div class="tx-list">${depositsList.map(tx => renderTransactionCard(tx)).join("")}</div>`
             : `<div class="empty-state" style="padding: 18px;">No deposits in ${m.label}.</div>`
           }
         </div>
@@ -1766,7 +1591,7 @@
             <span class="tx-group-total">${expensesTotal === 0 ? '₹0' : formatINR(-expensesTotal)}</span>
           </div>
           ${expensesList.length > 0
-            ? `<div class="tx-list">${expensesList.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: false })).join("")}</div>`
+            ? `<div class="tx-list">${expensesList.map(tx => renderTransactionCard(tx)).join("")}</div>`
             : `<div class="empty-state" style="padding: 18px;">No expenses in ${m.label}.</div>`
           }
         </div>
@@ -1775,14 +1600,16 @@
       groupedContainer.innerHTML = depositsSectionHTML + expensesSectionHTML;
     }
 
-    function renderTransactionCard(tx, options = {}) {
+    function renderTransactionCard(tx) {
       const isDeposit = tx.type === "Deposit";
       const cardTypeClass = isDeposit ? "deposit" : "expense";
       const formattedAmt = isDeposit
         ? (tx.amount === 0 ? "₹0" : formatINR(tx.amount, true))
         : formatINR(tx.amount);
-      const hideExpenseRecipient = Boolean(!isDeposit && options.hideExpenseRecipient);
-      const hasParty = Boolean(tx.party && tx.party.trim()) && !hideExpenseRecipient;
+
+      const hasUnit = Boolean(tx.unit);
+      const hasRecipient = Boolean(tx.recipient) && showRecipientNames;
+      const displayNote = maskNotesIfHidden(tx.note);
 
       return `
         <article class="tx-card ${cardTypeClass}">
@@ -1791,11 +1618,12 @@
             <span class="tx-amount ${cardTypeClass}">${formattedAmt}</span>
           </div>
           <div class="tx-desc">${tx.desc}</div>
-          ${hasParty ? `
+          ${(hasUnit || hasRecipient) ? `
           <div class="tx-meta">
-            <span class="tx-tag party">${tx.party}</span>
+            ${hasUnit ? `<span class="tx-tag unit">${tx.unit}</span>` : ""}
+            ${hasRecipient ? `<span class="tx-tag party">${tx.recipient}</span>` : ""}
           </div>` : ""}
-          ${tx.note ? `<div class="tx-note"><strong>Note:</strong> ${tx.note}</div>` : ""}
+          ${displayNote ? `<div class="tx-note"><strong>Note:</strong> ${displayNote}</div>` : ""}
         </article>
       `;
     }
@@ -1805,16 +1633,13 @@
       const hasActiveFilter = q.length > 0 || filterType !== "ALL" || filterFlat !== "ALL";
 
       const filtered = TRANSACTIONS.filter(tx => {
-        // 1. Type filter
         if (filterType === "DEPOSIT" && tx.type !== "Deposit") return false;
         if (filterType === "EXPENSE" && tx.type === "Deposit") return false;
+        if (filterFlat !== "ALL" && tx.unit !== filterFlat) return false;
 
-        // 2. Flat filter
-        if (filterFlat !== "ALL" && tx.party !== filterFlat) return false;
-
-        // 3. Text search
         if (q) {
-          const haystack = `${tx.date} ${formatDisplayDate(tx.date)} ${tx.desc} ${tx.party} ${tx.category} ${tx.note}`.toLowerCase();
+          const searchableRecipient = showRecipientNames ? tx.recipient : "";
+          const haystack = `${tx.date} ${formatDisplayDate(tx.date)} ${tx.desc} ${tx.unit} ${searchableRecipient} ${tx.category} ${maskNotesIfHidden(tx.note)}`.toLowerCase();
           if (!haystack.includes(q)) return false;
         }
         return true;
@@ -1834,7 +1659,6 @@
         return;
       }
 
-      // Group filtered transactions by YYYY-MM using MONTHLY_SUMMARIES order (newest first)
       const monthGroups = MONTHLY_SUMMARIES
         .map(m => {
           const items = filtered.filter(tx => tx.date.startsWith(m.key));
@@ -1882,7 +1706,7 @@
               </div>
             </button>
             <div class="month-accordion-body">
-              ${items.map(tx => renderTransactionCard(tx, { hideExpenseRecipient: !showRecipientNames })).join("")}
+              ${items.map(tx => renderTransactionCard(tx)).join("")}
             </div>
           </div>
         `;
@@ -1914,25 +1738,13 @@
       showToast(expand ? "Expanded all months" : "Collapsed all months");
     }
 
-    /* ==========================================================================
-       INTERACTIVE CONTROLS (TABS, MONTH STEPPER, FILTERS, TEXT SIZE)
-       ========================================================================== */
     function switchTab(tabName) {
       currentTab = tabName;
-
-      // Toggle Panels
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.remove("active");
-      });
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
       document.getElementById(`tab-${tabName}`).classList.add("active");
 
-      // Toggle Nav Buttons
-      document.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.classList.remove("active");
-      });
+      document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.remove("active"));
       document.getElementById(`nav-btn-${tabName}`).classList.add("active");
-
-      // Scroll smoothly to top for clear reading
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1952,12 +1764,7 @@
     function handleSearchInput() {
       const input = document.getElementById("ledgerSearchInput");
       searchQuery = input.value;
-      const clearBtn = document.getElementById("clearSearchBtn");
-      if (searchQuery.length > 0) {
-        clearBtn.classList.add("visible");
-      } else {
-        clearBtn.classList.remove("visible");
-      }
+      document.getElementById("clearSearchBtn").classList.toggle("visible", searchQuery.length > 0);
       renderAllEntries();
     }
 
@@ -1994,13 +1801,19 @@
     function toggleRecipientNames() {
       showRecipientNames = !showRecipientNames;
       const btn = document.getElementById("toggleRecipientsBtn");
+      const statusText = document.getElementById("recipientStatusText");
       if (btn) {
-        btn.textContent = showRecipientNames ? "Hide Recipients" : "Show Recipients";
+        btn.textContent = showRecipientNames ? "Hide Recipient Names" : "Show Recipient Names";
         btn.setAttribute("aria-pressed", String(showRecipientNames));
         btn.classList.toggle("active", showRecipientNames);
       }
+      if (statusText) {
+        statusText.textContent = showRecipientNames ? "Recipient Names: Visible" : "Recipient Names: Hidden";
+      }
+      renderOverview();
+      renderMonthlyView();
       renderAllEntries();
-      showToast(showRecipientNames ? "Showing expense recipient names" : "Hiding expense recipient names");
+      showToast(showRecipientNames ? "Showing recipient & resident names across all entries" : "Hiding recipient & resident names across all entries");
     }
 
     function toggleTextSize() {
@@ -2010,15 +1823,18 @@
       showToast(isLargeText ? "Switched to Extra Large Text" : "Switched to Normal Text");
     }
 
-    /* ==========================================================================
-       WHATSAPP SUMMARY GENERATOR & CLIPBOARD FALLBACK
-       ========================================================================== */
     function buildWhatsAppText(mode) {
-      const flatLines = OVERALL_SUMMARY.flatContributions.map(f =>
-        f.isBank
-          ? `• Bank Account (Interest Credit): ${formatINR(f.amount)}`
-          : `• ${f.unit} (${f.owner}): ${formatINR(f.amount)}`
-      );
+      const flatLines = OVERALL_SUMMARY.flatContributions.map(f => {
+        if (f.isBank) {
+          return showRecipientNames
+            ? `• Bank Account (${f.owner}): ${formatINR(f.amount)}`
+            : `• Bank Account: ${formatINR(f.amount)}`;
+        }
+        return showRecipientNames
+          ? `• ${f.unit} (${f.owner}): ${formatINR(f.amount)}`
+          : `• ${f.unit}: ${formatINR(f.amount)}`;
+      });
+
       const expLines = OVERALL_SUMMARY.expenseBreakdown.map(e =>
         `• ${e.category}: ${formatINR(e.amount)}`
       );
@@ -2026,18 +1842,18 @@
       if (mode === "overall") {
         const latest = MONTHLY_SUMMARIES[0];
         return [
-          "*RIDDHI APARTMENT — MAINTENANCE SUMMARY*",
+          "*RIDDHI HOMES — MAINTENANCE SUMMARY*",
           `Period: ${OVERALL_SUMMARY.period}`,
           `--------------------------------`,
           `*Net Closing Balance: ${formatINR(OVERALL_SUMMARY.netBalance)}*`,
           `Status: ${OVERALL_SUMMARY.status}`,
-          `Total Collected: ${formatINR(OVERALL_SUMMARY.totalCollected)}`,
-          `Total Spent: ${formatINR(OVERALL_SUMMARY.totalSpent)}`,
+          `Total Collections: ${formatINR(OVERALL_SUMMARY.totalCollected)}`,
+          `Total Expenditure: ${formatINR(OVERALL_SUMMARY.totalSpent)}`,
           ``,
           `*Flat-Wise Contributions:*`,
           ...flatLines,
           ``,
-          `*Expense Summary:*`,
+          `*Expenditure Summary:*`,
           ...expLines,
           ``,
           `*${latest.label} Monthly Snapshot:*`,
@@ -2052,13 +1868,20 @@
         const monthTx = TRANSACTIONS.filter(tx => tx.date.startsWith(m.key));
         const depLines = monthTx
           .filter(tx => tx.type === "Deposit")
-          .map(tx => `• ${tx.party}: ${formatINR(tx.amount, true)}`);
+          .map(tx => {
+            const label = tx.unit || tx.desc;
+            const suffix = (showRecipientNames && tx.recipient) ? ` (${tx.recipient})` : "";
+            return `• ${label}${suffix}: ${formatINR(tx.amount, true)}`;
+          });
         const mExpLines = monthTx
           .filter(tx => tx.type !== "Deposit")
-          .map(tx => `• ${tx.desc} (${tx.party}): ${formatINR(Math.abs(tx.amount))}`);
+          .map(tx => {
+            const suffix = (showRecipientNames && tx.recipient) ? ` (${tx.recipient})` : "";
+            return `• ${tx.desc}${suffix}: ${formatINR(Math.abs(tx.amount))}`;
+          });
 
         return [
-          `*RIDDHI APARTMENT — ${m.label.toUpperCase()} STATEMENT*`,
+          `*RIDDHI HOMES — ${m.label.toUpperCase()} STATEMENT*`,
           `--------------------------------`,
           `Opening Balance: ${formatINR(m.opening)}`,
           `Deposits Collected: ${formatINR(m.deposits, true)}`,
@@ -2073,7 +1896,7 @@
       }
     }
 
-        function copyTextToClipboard(text) {
+    function copyTextToClipboard(text) {
       const textarea = document.createElement("textarea");
       textarea.value = text;
       textarea.setAttribute("readonly", "");
@@ -2120,7 +1943,6 @@
       }, 3500);
     }
 
-    // Initialize on load
     window.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
